@@ -8,7 +8,7 @@
 /* 資訊補習班：每個主題 = 會動的示意圖（一步一步）＋「現在該用什麼、什麼在淘汰」對照表 */
 :root{--bg:#eaf0f4;--panel:#fff;--panel2:#f0f5f8;--line:#d2dde6;--fg:#1c2a36;--muted:#617384;--accent:#7a4fd0;--info:#2a7fd4;--ok:#17a07a;--warn:#c9860c;--bad:#d6453d;
  --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;--mono:ui-monospace,Consolas,"Cascadia Mono",monospace}
-*{box-sizing:border-box}html,body{margin:0}
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.65;min-height:100vh;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 a{color:var(--info)}
@@ -61,6 +61,43 @@ ul.tips{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
 .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}.legend .st{padding:2px 8px}
 .foot{font-size:13px;color:var(--muted);margin:0}
 code{font-family:var(--mono);font-size:.92em;background:var(--panel2);border-radius:5px;padding:0 4px}
+/* 實景圖：瀏覽器視窗、後端檢查清單、資料表、線上內容 */
+.lab{position:relative;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:26px;padding:16px;background:var(--panel2);border:1px solid var(--line);border-radius:16px}
+.lb{background:#fff;border:2px solid var(--line);border-radius:12px;min-width:0;display:flex;flex-direction:column;transition:border-color .25s,box-shadow .25s;min-height:230px}
+.lb.act{border-color:var(--accent);box-shadow:0 0 0 4px rgba(122,79,208,.15)}
+.lb .hd{font-size:13px;font-weight:700;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--panel2);border-radius:10px 10px 0 0}
+.lb .bar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel2);border-radius:10px 10px 0 0}
+.lb .bar i{width:8px;height:8px;border-radius:50%;background:#c9d3dc;flex:none}
+.lb .url{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font:12px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .4s}
+.lb .url.chg{background:#fff3c4}
+.pg{padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pg h4{margin:0;font-size:15px}.pg .f{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pg .inp{display:inline-block;min-width:86px;border:1px solid #9fb0bf;border-radius:6px;padding:2px 7px;font-family:var(--mono);min-height:1.9em;background:#fff}
+.pg .inp.cur::after{content:"";display:inline-block;width:1px;height:1em;background:var(--fg);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.pg .bt{background:var(--info);color:#fff;border-radius:6px;padding:3px 12px;font-weight:700;transition:transform .15s}
+.pg .bt.press{animation:prs .5s}@keyframes prs{40%{transform:scale(.88);filter:brightness(.8)}}
+.pg .ld{color:var(--muted);display:flex;gap:6px;align-items:center}.pg .ld::before{content:"";width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--info);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lab table{border-collapse:collapse;width:100%;font-size:12.5px}.lab td,.lab th{border-bottom:1px solid var(--line);padding:3px 5px;text-align:left;white-space:nowrap}
+.lab th{color:var(--muted);font-weight:500;font-size:11.5px}
+.pg .lk{color:var(--info);text-decoration:underline}.pg .lk.hl{background:#fff3c4;outline:2px solid var(--warn);border-radius:3px}
+.pg tr.in{animation:rin .45s both}@keyframes rin{from{opacity:0;transform:translateY(-6px)}}
+.pg .blank{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.be ol{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.be li{display:flex;gap:6px;color:var(--muted);line-height:1.45}.be li::before{content:"○";flex:none}
+.be li.ok{color:var(--fg)}.be li.ok::before{content:"✓";color:var(--ok);font-weight:700}
+.be li.pop{animation:tk .4s both}@keyframes tk{from{opacity:.25;transform:translateX(-4px)}}
+.be .idle{color:var(--muted);font-size:13px;padding:10px}
+.db .tw{padding:6px 8px;overflow-x:auto}
+.db tr.hit td{background:#dff3ec;color:#0d6b50;font-weight:700}.db tr.dim td{opacity:.35}
+.db tr.scan td{animation:sc .35s both}@keyframes sc{50%{background:#fff3c4}}
+.db tr td{transition:background .3s,opacity .3s}
+.lpk{position:absolute;left:0;top:0;z-index:3;background:var(--info);color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-family:var(--mono);white-space:nowrap;box-shadow:0 4px 12px rgba(28,42,54,.25);pointer-events:none;opacity:0;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.wire{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wire b{display:block;font-size:12.5px;padding:5px 10px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.wire pre{margin:0;padding:8px 10px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:#1c2a36;color:#e6eef4}
+@media (max-width:760px){.lab{grid-template-columns:1fr;gap:22px}.lb{min-height:0}}
 @media (prefers-reduced-motion:reduce){.nd.pulse rect{animation:none}}
 </style>
 </head>
@@ -87,14 +124,27 @@ const CATS=[['web','網站是怎麼運作的'],['net','網路基礎'],['sys','�
 const T=[
 {id:'fe-be',cat:'web',ic:'🖥️',t:'前端怎麼跟後端溝通',s:'前端、後端、資料庫各做什麼',
  what:'前端是你看得到、在你瀏覽器裡跑的畫面；後端是在伺服器上跑、你看不到的程式；兩邊用 HTTP 請求和回應來對話。',
- scenes:[{n:'查一筆訂單',nodes:[['fe','🧑‍💻','前端（瀏覽器）',80,125],['be','⚙️','後端（伺服器）',280,125],['db','🗄️','資料庫',480,125]],steps:[
-  {at:'fe',x:'前端由三樣東西組成：HTML 決定有什麼內容、CSS 決定長什麼樣、JavaScript 負責互動。它們下載到你的瀏覽器裡執行。'},
-  {p:[['fe','be','GET /api/orders']],x:'你按下「查詢訂單」。前端的 JavaScript 送出一個 HTTP 請求給後端，意思是「請給我訂單清單」。'},
-  {at:'be',x:'後端先檢查：你登入了嗎？有權限看這些訂單嗎？送來的參數合理嗎？這些檢查一定要在後端做，因為前端在使用者手上，內容可以被改掉。'},
-  {p:[['be','db','SELECT … WHERE 會員=你']],x:'檢查通過，後端用 SQL 向資料庫要資料。資料庫只跟後端說話，不會直接對外開放。'},
-  {p:[['db','be','3 筆訂單']],x:'資料庫把符合條件的資料回給後端。'},
-  {p:[['be','fe','200 OK ＋ JSON']],x:'後端把資料整理成 JSON 格式回給前端，並附上狀態碼 200（成功）。'},
-  {at:'fe',x:'前端收到 JSON，把它畫成你看到的表格。整頁不用重新載入，只更新那一塊。'}]}],
+ scenes:[{n:'輸入資料後按查詢',lab:1,steps:[
+  {st:{url:'shop.example/orders',pg:'app',inp:'',rows:0},fx:{act:'br'},x:'這是一個「我的訂單」頁面。頁面本身（HTML、CSS、JavaScript）已經下載到你的瀏覽器裡了，這些就是前端。右邊的後端和資料庫在遠端的機房，你看不到。'},
+  {st:{inp:'2026-11'},fx:{act:'br',type:1},x:'你在月份欄位輸入資料。這時候所有事情都只發生在你的瀏覽器裡，後端完全不知道你打了什麼。'},
+  {st:{load:1,wt:'前端準備送出的請求',wire:'GET /api/orders?month=2026-11 HTTP/1.1\nHost: shop.example\nCookie: sid=abc123\nAccept: application/json'},fx:{act:'br',press:1},x:'按下「查詢」。前端的 JavaScript 先檢查格式（欄位空白就直接提醒，不用麻煩後端），然後組出一個 HTTP 請求。登入時拿到的 Cookie，瀏覽器會自動附上。畫面先顯示「查詢中」。'},
+  {fx:{pk:['br','be','GET /api/orders?month=2026-11']},x:'請求經過網路送到後端。它就是下面那幾行文字：要什麼（GET 加上路徑和參數）、找誰（Host）、我是誰（Cookie）、希望拿到什麼格式（Accept）。'},
+  {st:{be:['從 Cookie 查出你是誰：sid=abc123 → 會員 42','檢查權限：會員只能看自己的訂單','檢查參數：month 是合法的年月'],done:3},fx:{act:'be',tick:1},x:'後端收到後不會馬上去拿資料，先做三項檢查。這些一定要在後端做：前端的程式在使用者手上，按 F12 就能改，請求也可以不經過網頁直接偽造。'},
+  {st:{be:['從 Cookie 查出你是誰：sid=abc123 → 會員 42','檢查權限：會員只能看自己的訂單','檢查參數：month 是合法的年月','向資料庫查詢'],done:4,wt:'後端送給資料庫的查詢',wire:"SELECT id, item, amount\nFROM orders\nWHERE member_id = ? AND month = ?\n\n參數：42, '2026-11'"},fx:{pk:['be','db','SQL 查詢']},x:'檢查通過，後端用 SQL 向資料庫要資料。注意「會員 42」是後端自己從登入狀態查出來的，不是前端傳來的，所以你沒辦法靠改參數去查別人的訂單。查詢條件用參數另外帶入，不直接拼進 SQL。'},
+  {st:{hit:[1001,1003]},fx:{act:'db',scan:1},x:'資料庫在 orders 資料表裡找出符合條件的資料：會員是 42，而且月份是 2026-11。五筆裡有兩筆符合。資料量大的時候靠索引直接定位，不用整張表從頭翻。'},
+  {st:{be:['從 Cookie 查出你是誰：sid=abc123 → 會員 42','檢查權限：會員只能看自己的訂單','檢查參數：month 是合法的年月','向資料庫查詢','把結果轉成 JSON'],done:4},fx:{pk:['db','be','2 筆資料']},x:'資料庫把這兩筆回給後端。資料庫只跟後端說話，不會直接對外開放。'},
+  {st:{done:5,wt:'後端回給前端的回應',wire:'HTTP/1.1 200 OK\nContent-Type: application/json\n\n[\n  {"id":1001,"item":"鍵盤","amount":1200},\n  {"id":1003,"item":"螢幕","amount":5900}\n]'},fx:{pk:['be','br','200 OK ＋ JSON']},x:'後端只挑出畫面需要的欄位，整理成 JSON 格式回傳，並附上狀態碼 200（成功）。回應裡只有資料，沒有任何版面。'},
+  {st:{load:0,rows:2},fx:{act:'br',rows:1},x:'前端的 JavaScript 收到 JSON，把它畫成表格，「查詢中」消失。注意網址沒有變、整頁也沒有重新載入，只更新了這一塊。這種「背景要資料、局部更新」的做法就是現在網站的主流。'}]},
+ {n:'點一個連結',lab:1,steps:[
+  {st:{url:'shop.example/orders',pg:'app',inp:'2026-11',rows:2,link:1},fx:{act:'br'},x:'接著看另一種情況。訂單編號是一個連結，它背後就是一個網址：/orders/1001。'},
+  {st:{url:'shop.example/orders/1001',pg:'blank',link:0,wt:'瀏覽器送出的請求',wire:'GET /orders/1001 HTTP/1.1\nHost: shop.example\nCookie: sid=abc123\nAccept: text/html'},fx:{act:'br'},x:'點下去。點連結的意思是「請瀏覽器去拿另一個網址的整個頁面」。網址列馬上換了，原本的頁面被丟掉，畫面先變空白。'},
+  {fx:{pk:['br','be','GET /orders/1001']},x:'瀏覽器送出請求。跟剛才很像，差別在 Accept：這次要的是一整頁 HTML，不是 JSON。'},
+  {st:{be:['從 Cookie 查出你是誰：sid=abc123 → 會員 42','檢查：訂單 1001 是會員 42 的嗎？'],done:2},fx:{act:'be',tick:1},x:'後端一樣先檢查。第二項特別重要：如果只檢查「有沒有登入」，沒檢查「這張訂單是不是你的」，那麼把網址的 1001 改成 1002，就能看到別人的訂單。這是很常見的漏洞。'},
+  {st:{be:['從 Cookie 查出你是誰：sid=abc123 → 會員 42','檢查：訂單 1001 是會員 42 的嗎？','向資料庫查詢'],done:3,wt:'後端送給資料庫的查詢',wire:'SELECT id, item, amount, status\nFROM orders\nWHERE id = ? AND member_id = ?\n\n參數：1001, 42'},fx:{pk:['be','db','SQL 查詢']},x:'查詢條件同時帶上訂單編號和會員編號，不是你的訂單就查不到。'},
+  {st:{hit:[1001]},fx:{act:'db',scan:1},x:'資料庫找到這一筆。'},
+  {st:{be:['從 Cookie 查出你是誰：sid=abc123 → 會員 42','檢查：訂單 1001 是會員 42 的嗎？','向資料庫查詢','把資料套進 HTML 範本'],done:3},fx:{pk:['db','be','1 筆資料']},x:'資料回到後端。'},
+  {st:{done:4,wt:'後端回給瀏覽器的回應',wire:'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<!doctype html>\n<title>訂單 1001</title>\n<h1>訂單 1001</h1>\n<p>品項：鍵盤</p>\n<p>金額：1,200 元</p>\n…'},fx:{pk:['be','br','200 OK ＋ HTML']},x:'這次後端把資料套進 HTML 範本，回傳一整頁已經排好的 HTML。'},
+  {st:{pg:'detail'},fx:{act:'br'},x:'瀏覽器讀 HTML，整頁重新畫出來，再去抓頁面用到的 CSS 和圖片。兩種做法比一比：這種是「後端組好整頁」，簡單、對搜尋引擎友善；上一種是「後端只給資料、前端自己畫」，操作起來比較順。實際的網站常常兩種混著用。'}]}],
  tips:['前端的檢查是為了好用（馬上提醒你格式錯了），後端的檢查才是為了安全。兩邊都要做。','「全端」是指前端、後端都會寫的人。','密碼、金鑰這類東西不能放在前端程式裡，因為任何人按 F12 都看得到。']},
 
 {id:'url',cat:'web',ic:'🔎',t:'輸入網址按下 Enter 之後',s:'DNS、連線、加密、請求，一路走一遍',
@@ -739,13 +789,18 @@ function list(){
 $('q').addEventListener('input',list);
 
 let cur=null,si=0,step=-1,timer=0,raf=0,auto=false;
-function stop(){clearTimeout(timer);cancelAnimationFrame(raf);}
+let labT=[];
+function stop(){clearTimeout(timer);cancelAnimationFrame(raf);labT.forEach(clearTimeout);labT.forEach(clearInterval);labT=[];}
 function open(t){
  stop();cur=t;si=0;auto=false;seen[t.id]=1;save();
  $('home').hidden=true;const V=$('view');V.hidden=false;
  let h='<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bk">← 全部主題</button><h2>'+t.ic+' '+t.t+'</h2></div><p class="what">'+t.what+'</p>';
  if(t.scenes.length>1)h+='<div class="tabs" role="tablist">'+t.scenes.map((s,i)=>'<button class="tab" role="tab" data-i="'+i+'">'+s.n+'</button>').join('')+'</div>';
- h+='<div class="stage"><svg id="sv" viewBox="0 0 560 262" role="img" aria-label="示意圖"></svg></div><div class="cap" aria-live="polite"><div class="stepno" id="sn"></div><div class="chips" id="ch"></div><p id="tx"></p></div>'
+ h+='<div class="stage" id="stg"><svg id="sv" viewBox="0 0 560 262" role="img" aria-label="示意圖"></svg></div>'
+  +'<div id="labw" hidden style="display:flex;flex-direction:column;gap:10px"><div class="lab" id="lab"><div class="lb br" id="L-br"><div class="bar"><i></i><i></i><i></i><span class="url" id="L-url"></span></div><div class="pg" id="L-pg"></div></div>'
+  +'<div class="lb be" id="L-be"><div class="hd">⚙️ 後端（伺服器上的程式）</div><div id="L-ck"></div></div><div class="lb db" id="L-db"><div class="hd">🗄️ 資料庫：orders 資料表</div><div class="tw" id="L-tb"></div></div><div class="lpk" id="L-pk"></div></div>'
+  +'<div class="wire" id="L-wire" hidden><b id="L-wt"></b><pre id="L-wx"></pre></div></div>'
+  +'<div class="cap" aria-live="polite"><div class="stepno" id="sn"></div><div class="chips" id="ch"></div><p id="tx"></p></div>'
   +'<div class="ctl"><button class="btn" id="pv">上一步</button><button class="btn pri" id="nx">下一步</button><button class="btn" id="au">自動播放</button><div class="dots" id="dots"></div></div>';
  if(t.evo)h+='<h3>現在該用哪一種</h3><div class="evo">'+t.evo.map(e=>'<div class="ev"><span class="st '+e[0]+'">'+ST[e[0]]+'</span><div><b>'+e[1]+'</b><span class="d">'+e[2]+'</span></div></div>').join('')+'</div>';
  if(t.tips)h+='<h3>順便記一下</h3><ul class="tips">'+t.tips.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -764,6 +819,8 @@ let ND={};
 function scene(i){
  stop();si=i;step=-1;const sc=S(),sv=$('sv');sv.innerHTML='';ND={};
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));
+ $('stg').hidden=!!sc.lab;$('labw').hidden=!sc.lab;
+ if(sc.lab){$('dots').innerHTML=sc.steps.map(()=>'<i></i>').join('');go(0);return;}
  const P={};sc.nodes.forEach(n=>P[n[0]]={x:n[3],y:n[4]});
  const done=new Set();
  sc.steps.forEach(s=>(s.p||[]).forEach(p=>{const k=[p[0],p[1]].sort().join('|');if(done.has(k))return;done.add(k);el('line',{class:'ln',x1:P[p[0]].x,y1:P[p[0]].y,x2:P[p[1]].x,y2:P[p[1]].y},sv);}));
@@ -779,11 +836,13 @@ function scene(i){
 const wid=s=>{let w=0;for(const c of s)w+=c.charCodeAt(0)>255?13.5:7.6;return Math.max(44,w+18);};
 function go(n){
  const sc=S();if(n<0)n=0;if(n>=sc.steps.length){setAuto(false);return;}
- stop();step=n;const s=sc.steps[n],pk=document.getElementById('pks');pk.innerHTML='';
- for(const k in ND)ND[k].g.setAttribute('class','nd');
+ stop();step=n;const s=sc.steps[n];
  $('sn').textContent='第 '+(n+1)+' 步，共 '+sc.steps.length+' 步';$('tx').textContent=s.x;
  $('dots').querySelectorAll('i').forEach((d,i)=>d.className=i<=n?'on':'');
  $('pv').disabled=n===0;$('nx').textContent=n+1>=sc.steps.length?'從頭再看':'下一步';
+ function next(){if(auto)timer=setTimeout(()=>{if(step+1>=S().steps.length)setAuto(false);else go(step+1);},Math.max(2400,s.x.length*85)+(sc.lab?1200:0));}
+ if(sc.lab){labRender(sc,n);next();return;}
+ const pk=document.getElementById('pks');pk.innerHTML='';for(const k in ND)ND[k].g.setAttribute('class','nd');
  const nm=id=>sc.nodes.find(x=>x[0]===id)[2];
  $('ch').innerHTML=(s.p||[]).map(p=>'<span class="chip '+(p[3]==='lost'?'bad':p[3]||'')+'">'+nm(p[0])+' → '+nm(p[1])+'：'+(p[3]==='lock'?'🔒 ':'')+p[2].replace(/</g,'&lt;')+'</span>').join('');
  if(s.at){ND[s.at].g.setAttribute('class','nd on'+(still?'':' pulse'));}
@@ -800,7 +859,41 @@ function go(n){
  (function fr(now){let busy=false;for(const o of ps){let x=(now-t0-o.d)/D;if(x<0){busy=true;continue;}if(x<1)busy=true;else x=1;
    let k;if(o.full){k=x<.75?.16+ease(x/.75)*.68:.84-ease((x-.75)/.25)*.34;}else k=.16+ease(x)*(o.stopAt-.16);put(o,k);}
   if(busy)raf=requestAnimationFrame(fr);else next();})(t0);
- function next(){if(auto)timer=setTimeout(()=>{if(step+1>=S().steps.length)setAuto(false);else go(step+1);},Math.max(2400,s.x.length*85));}
+}
+// 實景圖：每一步的畫面 = 前面所有步驟的 st 疊起來；fx 是只在這一步播放的動作
+const DBROWS=[[1001,42,'2026-11','鍵盤','1,200'],[1002,17,'2026-11','滑鼠','450'],[1003,42,'2026-11','螢幕','5,900'],[1004,42,'2026-10','耳機','990'],[1005,8,'2026-11','網路線','150']];
+const LN={br:'前端',be:'後端',db:'資料庫'};
+function labRender(sc,n){
+ const st=Object.assign({},...sc.steps.slice(0,n+1).map(s=>s.st||{})),pv=n?Object.assign({},...sc.steps.slice(0,n).map(s=>s.st||{})):{},fx=sc.steps[n].fx||{},an=!still;
+ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const u=$('L-url');u.textContent='🔒 '+st.url;u.className='url'+(pv.url&&pv.url!==st.url?' chg':'');
+ const res=[[1001,'鍵盤','1,200'],[1003,'螢幕','5,900']].slice(0,st.rows||0);
+ let h='';
+ if(st.pg==='blank')h='<div class="blank">載入中…</div>';
+ else if(st.pg==='detail')h='<h4>訂單 1001</h4><div>品項：鍵盤</div><div>金額：1,200 元</div><div>狀態：已出貨</div><div><span class="lk">← 回訂單列表</span></div>';
+ else{h='<h4>我的訂單</h4><div class="f">月份 <span class="inp'+(fx.type?' cur':'')+'" id="L-inp">'+(fx.type&&an?'':esc(st.inp||''))+'</span><span class="bt'+(fx.press&&an?' press':'')+'">查詢</span></div>';
+  if(st.load)h+='<div class="ld">查詢中…</div>';
+  if(res.length)h+='<table><tr><th>編號</th><th>品項</th><th>金額</th></tr>'+res.map((r,i)=>'<tr'+(fx.rows&&an?' class="in" style="animation-delay:'+(i*.35)+'s"':'')+'><td><span class="lk'+(st.link&&i===0?' hl':'')+'">'+r[0]+'</span></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>';
+  else if(!st.load)h+='<div style="color:var(--muted)">輸入月份後按查詢。</div>';}
+ $('L-pg').innerHTML=h;
+ if(fx.type&&an){const e=$('L-inp'),t=st.inp;let i=0;const iv=setInterval(()=>{e.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(iv);},170);labT.push(iv);}
+ const be=st.be||[],d0=fx.tick?(pv.done||0):st.done;
+ $('L-ck').innerHTML=be.length?'<ol>'+be.map((x,i)=>'<li class="'+(i<st.done?'ok':'')+(fx.tick&&an&&i>=d0&&i<st.done?' pop" style="animation-delay:'+((i-d0)*.6)+'s':'')+'">'+esc(x)+'</li>').join('')+'</ol>':'<div class="idle">等待請求…</div>';
+ const hit=st.hit||null;
+ const tb=()=>'<table><tr><th>編號</th><th>會員</th><th>月份</th><th>品項</th></tr>'+DBROWS.map((r,i)=>'<tr class="'+(hit&&!(fx.scan&&an)?(hit.includes(r[0])?'hit':'dim'):'')+(fx.scan&&an?' scan" style="animation-delay:'+(i*.22)+'s':'')+'"><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</table>';
+ $('L-tb').innerHTML=tb();
+ if(fx.scan&&an)labT.push(setTimeout(()=>{$('L-tb').querySelectorAll('tr').forEach((tr,i)=>{if(i)tr.className=hit.includes(DBROWS[i-1][0])?'hit':'dim';});},1500));
+ $('L-wire').hidden=!st.wire;if(st.wire){$('L-wt').textContent=st.wt;$('L-wx').textContent=st.wire;}
+ const pk=fx.pk,P=$('L-pk');
+ ['br','be','db'].forEach(k=>$('L-'+k).className='lb '+k+((fx.act===k||(pk&&pk[0]===k))?' act':''));
+ $('ch').innerHTML=pk?'<span class="chip">'+LN[pk[0]]+' → '+LN[pk[1]]+'：'+esc(pk[2])+'</span>':'';
+ P.style.transition='none';P.style.opacity=0;
+ if(pk&&an){const L=$('lab').getBoundingClientRect(),c=k=>{const r=$('L-'+k).getBoundingClientRect();return [r.left-L.left+r.width/2,r.top-L.top+r.height/2];};
+  P.textContent=pk[2];const a=c(pk[0]),b=c(pk[1]),w=P.offsetWidth/2,hh=P.offsetHeight/2,cl=x=>Math.max(4,Math.min(L.width-w*2-4,x-w));
+  P.style.transform='translate('+cl(a[0])+'px,'+(a[1]-hh)+'px)';P.style.opacity=1;P.getBoundingClientRect();
+  P.style.transition='transform 1.3s cubic-bezier(.45,0,.3,1),opacity .35s';P.style.transform='translate('+cl(b[0])+'px,'+(b[1]-hh)+'px)';
+  labT.push(setTimeout(()=>{P.style.opacity=0;$('L-'+pk[0]).classList.remove('act');$('L-'+pk[1]).classList.add('act');},1500));}
+ else if(pk){$('L-'+pk[0]).classList.remove('act');$('L-'+pk[1]).classList.add('act');}
 }
 function route(){const id=decodeURIComponent(location.hash.slice(1)),t=T.find(x=>x.id===id);if(t)open(t);else{stop();cur=null;$('view').hidden=true;$('view').innerHTML='';$('home').hidden=false;list();}}
 addEventListener('hashchange',route);
