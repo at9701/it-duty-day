@@ -10,24 +10,25 @@
  --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100vh;display:flex;align-items:center;padding:28px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-.wrap{max-width:1040px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:22px}
+.wrap{max-width:1280px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:22px}
 h1{font-size:clamp(26px,4vw,38px);margin:0;line-height:1.25;text-wrap:balance}
 .lead{margin:0;color:var(--muted);max-width:56ch}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media (max-width:760px){.two{grid-template-columns:1fr}body{align-items:flex-start}}
+.two{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:1000px){.two{grid-template-columns:1fr;max-width:560px;margin:0 auto;width:100%}body{align-items:flex-start}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(28,42,54,.1)}
 .art{height:170px;position:relative;overflow:hidden}
 .art.game{background:linear-gradient(#a9cdea,#cfe4f3 62%,#8fb886 62%,#7da874)}
 .art.train{background:#e6eef8}
+.art.cram{background:#efe9fb}
 .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
-.tag{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)}.card.t .tag{color:var(--info)}
+.tag{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)}.card.t .tag{color:var(--info)}.card.c .tag{color:#7a4fd0}
 h2{font-size:24px;margin:0}
 .body p{margin:0;color:var(--muted);font-size:15px}
 ul{margin:0;padding-left:1.2em;color:var(--fg);font-size:14px;display:flex;flex-direction:column;gap:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px;align-items:center}
 a.btn{display:inline-block;text-decoration:none;font-weight:700;border-radius:14px;padding:12px 22px;background:var(--accent);color:#fff}
-.card.t a.btn{background:var(--info)}
-a.btn.ghost{background:var(--panel2);color:var(--fg);border:1px solid var(--line);font-weight:500}
+.card.t a.btn{background:var(--info)}.card.c a.btn{background:#7a4fd0}
+.card a.btn.ghost{background:var(--panel2);color:var(--fg);border:1px solid var(--line);font-weight:500}
 a.btn:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 .prog{font-size:13px;color:var(--muted)}.prog b{color:var(--warn)}
 /* 小圖：醫院大樓 */
@@ -43,7 +44,7 @@ a.btn:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 </head>
 <body>
 <div class="wrap">
- <div><h1>請來體驗看看——當醫院資訊人員的一天</h1><p class="lead">左邊是值一班的模擬遊戲，右邊是各資訊領域的專業訓練。</p></div>
+ <div><h1>請來體驗看看——當醫院資訊人員的一天</h1><p class="lead">三個入口：值一班的模擬遊戲、各資訊領域的專業訓練，還有把常見名詞講清楚的資訊補習班。</p></div>
  <div class="two">
   <section class="card g">
    <div class="art game" aria-hidden="true"><div class="bld" style="left:8%;width:20%;height:44%"></div><div class="bld" style="left:32%;width:24%;height:56%"><i class="cross"></i></div><div class="bld" style="left:60%;width:18%;height:38%"></div><div class="bld" style="left:80%;width:14%;height:48%"></div><i class="tree" style="left:3%"></i><i class="tree" style="left:56%"></i><i class="tree" style="left:94%"></i><div class="road"></div></div>
@@ -56,6 +57,12 @@ a.btn:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
    <div class="body"><span class="tag">教育訓練</span><h2>專業訓練</h2><p>資訊人員的職訓中心。找不同的師傅學不同的東西，先把基礎打好，再往專科走。</p>
     <ul><li>基礎課程九門：硬體、系統、網路、資安、資料庫、程式、異常排除、服務溝通、法規</li><li>每項技能從初級考到專家，通過就記上等級</li><li>基礎考到中級，再到進階專科大樓選自己要走的路</li></ul>
     <div class="row"><a class="btn" href="train/">進職訓中心</a><a class="btn ghost" href="train/2d/">2D 版（舊電腦用）</a><span class="prog" id="prog"></span></div></div>
+  </section>
+  <section class="card c">
+   <div class="art cram" aria-hidden="true"><svg viewBox="0 0 360 170" style="width:100%;height:100%"><line x1="70" y1="85" x2="290" y2="85" stroke="#b9a6e6" stroke-width="3" stroke-dasharray="6 6"/><rect x="24" y="52" width="92" height="66" rx="14" fill="#fff" stroke="#cdbdf0" stroke-width="2"/><text x="70" y="84" font-size="26" text-anchor="middle">🧑‍💻</text><text x="70" y="106" font-size="12" text-anchor="middle" fill="#1c2a36">前端</text><rect x="244" y="52" width="92" height="66" rx="14" fill="#fff" stroke="#cdbdf0" stroke-width="2"/><text x="290" y="84" font-size="26" text-anchor="middle">⚙️</text><text x="290" y="106" font-size="12" text-anchor="middle" fill="#1c2a36">後端</text><g><rect x="-44" y="-13" width="88" height="26" rx="13" fill="#17a07a"/><text y="4" font-size="12" text-anchor="middle" fill="#fff">🔒 GET /api</text><animateTransform attributeName="transform" type="translate" values="130,85;230,85;130,85" dur="4s" repeatCount="indefinite"/></g></svg></div>
+   <div class="body"><span class="tag">觀念圖解</span><h2>資訊補習班</h2><p>常聽到但說不清楚的東西，用會動的圖一步一步講明白。不用考試。</p>
+    <ul><li>前端和後端怎麼溝通、API、DNS、HTTP 到 HTTP/3、憑證是什麼</li><li>每個主題有對照表：現在該用哪一種、哪些在淘汰</li><li>傳檔案、遠端連線、登入驗證、加密、Wi-Fi 的新舊做法</li></ul>
+    <div class="row"><a class="btn" href="cram/">進補習班</a></div></div>
   </section>
  </div>
  <p id="visits" hidden style="text-align:center;margin:28px 0 8px;font-size:14px;opacity:.75">來訪人數 <b id="visitN" style="font-variant-numeric:tabular-nums"></b></p>

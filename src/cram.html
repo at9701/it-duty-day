@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>資訊補習班</title>
+<style>
+/* 資訊補習班：每個主題 = 會動的示意圖（一步一步）＋「現在該用什麼、什麼在淘汰」對照表 */
+:root{--bg:#eaf0f4;--panel:#fff;--panel2:#f0f5f8;--line:#d2dde6;--fg:#1c2a36;--muted:#617384;--accent:#7a4fd0;--info:#2a7fd4;--ok:#17a07a;--warn:#c9860c;--bad:#d6453d;
+ --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;--mono:ui-monospace,Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.65;min-height:100vh;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+a{color:var(--info)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.back{font-size:14px;text-decoration:none;color:var(--muted)}
+h1{font-size:clamp(24px,4vw,34px);margin:0;line-height:1.25}
+.lead{margin:0;color:var(--muted);max-width:60ch}
+input.q{width:100%;max-width:360px;font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+h2.cat{font-size:15px;margin:10px 0 0;color:var(--muted);letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.tp{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 4px 14px rgba(28,42,54,.06)}
+.tp:hover{border-color:var(--accent)}.tp:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.tp .ic{font-size:26px;line-height:1.2}.tp b{display:block;font-size:16px}.tp span.s{font-size:13.5px;color:var(--muted);display:block;line-height:1.5}
+.tp .done{margin-left:auto;color:var(--ok);font-weight:700;font-size:13px;white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px rgba(28,42,54,.08)}
+.panel h2{margin:0;font-size:22px}.what{margin:0;font-size:17px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 14px;font-size:14px}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.stage{background:var(--panel2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.nd rect{fill:#fff;stroke:var(--line);stroke-width:2;transition:stroke .2s,fill .2s}
+.nd.on rect{stroke:var(--accent);stroke-width:3;fill:#f6f1ff}
+.nd.pulse rect{animation:pu 1s ease-in-out 2}
+@keyframes pu{50%{fill:#e4d8ff}}
+.nd text{font-family:var(--sans);fill:var(--fg);text-anchor:middle}
+.nd .nm{font-size:14px;font-weight:700}.nd .sb{font-size:11.5px;fill:var(--muted);font-family:var(--mono)}
+.ln{stroke:#b8c6d2;stroke-width:2;stroke-dasharray:5 5}
+.pk rect{fill:var(--info)}.pk.lock rect{fill:var(--ok)}.pk.bad rect{fill:var(--bad)}.pk.wait rect{fill:#8b99a6}
+.pk text{fill:#fff;font-size:13px;font-family:var(--sans);text-anchor:middle;dominant-baseline:central}
+.cap{display:flex;flex-direction:column;gap:8px;min-height:7.5em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;border-radius:8px;padding:2px 9px;background:#e6eefb;color:#1d4f8a;font-family:var(--mono)}
+.chip.lock{background:#dff3ec;color:#0d6b50}.chip.bad{background:#fbe3e1;color:#9d2a23}.chip.wait{background:#e6eaee;color:#4a5866}
+.cap p{margin:0}.stepno{font-size:13px;color:var(--muted)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 16px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.dots{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}
+h3{margin:6px 0 0;font-size:17px}
+.evo{display:flex;flex-direction:column;gap:8px}
+.ev{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ev>div{min-width:0}.ev b{display:block}.ev span.d{font-size:14.5px;color:var(--muted);display:block}
+.st{font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 0;text-align:center;color:#fff}
+.st.use{background:var(--ok)}.st.ok{background:var(--info)}.st.old{background:var(--warn)}.st.no{background:var(--bad)}
+@media (max-width:520px){.ev{grid-template-columns:1fr;gap:6px}.st{width:104px}.panel{padding:16px}}
+ul.tips{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}.legend .st{padding:2px 8px}
+.foot{font-size:13px;color:var(--muted);margin:0}
+code{font-family:var(--mono);font-size:.92em;background:var(--panel2);border-radius:5px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){.nd.pulse rect{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><a class="back" href="../">← 回首頁</a></div>
+ <div id="home">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <h1>資訊補習班</h1>
+   <p class="lead">常聽到但說不清楚的東西，一個一個講明白：它是什麼、怎麼運作（有動畫可以一步一步看）、現在該用哪一種、哪些已經在淘汰。不用考試。</p>
+   <input class="q" id="q" type="search" placeholder="找主題，例如 憑證、FTP、API" aria-label="搜尋主題">
+   <div class="legend">對照表的標記：<span class="st use">建議使用</span><span class="st ok">可用，有條件</span><span class="st old">逐步淘汰</span><span class="st no">不要再用</span></div>
+  </div>
+  <div id="list" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div>
+ </div>
+ <div id="view" hidden></div>
+ <p class="foot">內容是一般性的觀念說明，實際做法以你所屬單位的規定和產品文件為準。</p>
+</div>
+<script>
+// ── 資料 ─────────────────────────────────────────────
+// 主題：{id,cat,ic,t,s,what,scenes:[{n,nodes:[[id,圖示,名稱,x,y,小字?]],steps:[{p:[[從,到,標籤,樣式?]],at?:節點,x:說明}]}],evo:[[狀態,名稱,說明]],tips:[]}
+// 舞台座標 560×262；樣式 lock=加密、bad=危險、wait=卡住、lost=掉包
+const CATS=[['web','網站是怎麼運作的'],['net','網路基礎'],['data','資料與檔案'],['sec','身分與安全']];
+const T=[
+{id:'fe-be',cat:'web',ic:'🖥️',t:'前端怎麼跟後端溝通',s:'前端、後端、資料庫各做什麼',
+ what:'前端是你看得到、在你瀏覽器裡跑的畫面；後端是在伺服器上跑、你看不到的程式；兩邊用 HTTP 請求和回應來對話。',
+ scenes:[{n:'查一筆訂單',nodes:[['fe','🧑‍💻','前端（瀏覽器）',80,125],['be','⚙️','後端（伺服器）',280,125],['db','🗄️','資料庫',480,125]],steps:[
+  {at:'fe',x:'前端由三樣東西組成：HTML 決定有什麼內容、CSS 決定長什麼樣、JavaScript 負責互動。它們下載到你的瀏覽器裡執行。'},
+  {p:[['fe','be','GET /api/orders']],x:'你按下「查詢訂單」。前端的 JavaScript 送出一個 HTTP 請求給後端，意思是「請給我訂單清單」。'},
+  {at:'be',x:'後端先檢查：你登入了嗎？有權限看這些訂單嗎？送來的參數合理嗎？這些檢查一定要在後端做，因為前端在使用者手上，內容可以被改掉。'},
+  {p:[['be','db','SELECT … WHERE 會員=你']],x:'檢查通過，後端用 SQL 向資料庫要資料。資料庫只跟後端說話，不會直接對外開放。'},
+  {p:[['db','be','3 筆訂單']],x:'資料庫把符合條件的資料回給後端。'},
+  {p:[['be','fe','200 OK ＋ JSON']],x:'後端把資料整理成 JSON 格式回給前端，並附上狀態碼 200（成功）。'},
+  {at:'fe',x:'前端收到 JSON，把它畫成你看到的表格。整頁不用重新載入，只更新那一塊。'}]}],
+ tips:['前端的檢查是為了好用（馬上提醒你格式錯了），後端的檢查才是為了安全。兩邊都要做。','「全端」是指前端、後端都會寫的人。','密碼、金鑰這類東西不能放在前端程式裡，因為任何人按 F12 都看得到。']},
+
+{id:'url',cat:'web',ic:'🔎',t:'輸入網址按下 Enter 之後',s:'DNS、連線、加密、請求，一路走一遍',
+ what:'從你按下 Enter 到畫面出來，中間依序是：查 IP（DNS）、建立連線（TCP）、談好加密（TLS）、送出請求（HTTP）、收到回應後畫出來。',
+ scenes:[{n:'用 HTTPS 開一個網站',nodes:[['b','🧑‍💻','瀏覽器',80,170],['d','📒','DNS',280,50],['s','🌐','網站伺服器',480,170,'203.0.113.10']],steps:[
+  {p:[['b','d','www.example.com 在哪？']],x:'電腦只認 IP 位址，不認名字。所以第一步是問 DNS：這個網域名稱對應哪個 IP？（實際上會先看快取，有記錄就不用再問。）'},
+  {p:[['d','b','203.0.113.10']],x:'DNS 回答 IP 位址。現在瀏覽器知道要找誰了。'},
+  {p:[['b','s','SYN']],x:'接著建立 TCP 連線，俗稱「三向交握」。第一步，瀏覽器說：我想跟你連線。'},
+  {p:[['s','b','SYN-ACK']],x:'第二步，伺服器說：收到，我也準備好了。'},
+  {p:[['b','s','ACK']],x:'第三步，瀏覽器說：好，開始。連線建立，雙方確認彼此都收得到。'},
+  {p:[['b','s','ClientHello']],x:'因為是 HTTPS，還要先談好加密（TLS 交握）。瀏覽器先說自己支援哪些加密方式。'},
+  {p:[['s','b','憑證 ＋ 金鑰交換']],x:'伺服器回傳憑證，證明「我真的是 www.example.com」。瀏覽器驗證憑證後，雙方算出只有彼此知道的加密金鑰。'},
+  {p:[['b','s','GET /','lock']],x:'到這裡才真的送出 HTTP 請求，而且是加密過的。路上的人看不到內容。'},
+  {p:[['s','b','200 OK ＋ HTML','lock']],x:'伺服器回傳網頁內容，一樣是加密的。'},
+  {at:'b',x:'瀏覽器讀 HTML，發現還需要 CSS、JavaScript、圖片，再一個一個去要，最後組成你看到的畫面。'}]}],
+ tips:['網站打不開時就照這個順序查：名稱解析得到嗎？連得到那個 IP 的連接埠嗎？憑證有問題嗎？伺服器回什麼狀態碼？','HTTP/3 改用 QUIC，把「建立連線」和「談加密」合成一次來回，所以比較快。']},
+
+{id:'http-https',cat:'web',ic:'🔒',t:'HTTP 和 HTTPS 差在哪',s:'明文和加密，鎖頭代表什麼、不代表什麼',
+ what:'HTTP 是瀏覽器和網站對話的規則；HTTPS 是把同樣的對話放進 TLS 加密通道裡，路上的人看不到也改不了。',
+ scenes:[{n:'HTTP（沒加密）',nodes:[['b','🧑‍💻','你',80,125],['m','🕵️','路上的人',280,125,'同一個 Wi-Fi、中間設備'],['s','🌐','網站',480,125]],steps:[
+  {p:[['b','m','帳號=amy 密碼=1234','bad']],x:'你在 HTTP 網站登入。資料是明文，經過的每一段網路都看得到：同一個 Wi-Fi 的人、中間的網路設備。'},
+  {p:[['m','s','帳號=amy 密碼=1234','bad']],x:'資料照樣送到網站，你完全不會發現有人看過。'},
+  {p:[['s','m','網頁內容','bad']],x:'回來的內容也是明文。路上的人不只能看，還能改，例如塞進廣告或惡意程式。'},
+  {p:[['m','b','被改過的網頁','bad']],x:'你收到的可能已經不是網站原本送的東西。'}]},
+ {n:'HTTPS（有加密）',nodes:[['b','🧑‍💻','你',80,125],['m','🕵️','路上的人',280,125,'同一個 Wi-Fi、中間設備'],['s','🌐','網站',480,125]],steps:[
+  {p:[['b','m','x8#k2…亂碼','lock']],x:'同樣的登入動作，在 HTTPS 裡內容是加密的。路上的人只看得到你連到哪個 IP、大致是哪個網域，看不到網址路徑和內容。'},
+  {p:[['m','s','x8#k2…亂碼','lock']],x:'他也改不了：內容只要被動過，對方驗證就會失敗，連線直接中斷。'},
+  {p:[['s','b','加密的網頁','lock']],x:'回來的內容一樣受保護。再加上憑證，你可以確定對面真的是那個網域的主人。'}]}],
+ evo:[['no','HTTP 傳帳密或個資','明文傳輸，路上看得到也改得到。現在的瀏覽器會直接標示「不安全」。'],
+  ['no','SSL 2.0／3.0、TLS 1.0／1.1','舊版加密協定，有已知弱點，2021 年已由 RFC 8996 正式棄用，主流瀏覽器也不再支援。'],
+  ['ok','TLS 1.2','目前仍然安全、相容性最好，但要關掉裡面的弱加密套件。'],
+  ['use','TLS 1.3','交握更快，把舊的弱演算法整個拿掉。新系統以它為主。'],
+  ['use','HSTS','網站告訴瀏覽器「以後一律用 HTTPS 連我」，防止被降回 HTTP。']],
+ tips:['鎖頭只代表「連線有加密、對方確實是這個網域」，不代表這個網站是好人。釣魚網站也可以有鎖頭。','我們習慣說「SSL 憑證」，實際上現在跑的都是 TLS，SSL 早就停用了。']},
+
+{id:'http-ver',cat:'web',ic:'🚀',t:'HTTP/1.0、1.1、2、3',s:'每一代解決了上一代的什麼問題',
+ what:'四代做的是同一件事（要資料、給資料），差別在怎麼用連線：從一次一條、排隊、到同時送、再到不怕掉封包。',
+ scenes:[{n:'HTTP/1.0',nodes:[['b','🧑‍💻','瀏覽器',100,125],['s','🌐','伺服器',460,125]],steps:[
+  {p:[['b','s','建立連線']],x:'HTTP/1.0（1996 年）：要一個檔案，就先建立一條連線。'},
+  {p:[['b','s','GET index.html']],x:'送出請求。'},
+  {p:[['s','b','index.html']],x:'收到回應後，這條連線就關掉。'},
+  {p:[['b','s','再建立連線']],x:'下一個檔案（CSS、圖片）要重新建立連線。一個網頁幾十個檔案，就要建立幾十次，很浪費時間。'}]},
+ {n:'HTTP/1.1',nodes:[['b','🧑‍💻','瀏覽器',100,125],['s','🌐','伺服器',460,125]],steps:[
+  {p:[['b','s','GET index.html']],x:'HTTP/1.1（1997 年）：連線預設保持不關，同一條可以一直用。'},
+  {p:[['s','b','index.html']],x:'但是一條連線上一次只能處理一個請求，要等這個回來才能送下一個。'},
+  {p:[['b','s','GET big.jpg','wait']],x:'如果前面那個檔案很大或很慢，後面的全部排隊等。這叫「隊頭阻塞」。'},
+  {p:[['b','s','連線 1'],['b','s','連線 2'],['b','s','連線 3']],x:'瀏覽器的解法是對同一個網站同時開好幾條連線（通常 6 條）分攤。有效，但每條連線都有成本。'}]},
+ {n:'HTTP/2',nodes:[['b','🧑‍💻','瀏覽器',100,125],['s','🌐','伺服器',460,125]],steps:[
+  {p:[['b','s','GET a.css'],['b','s','GET b.js'],['b','s','GET c.png']],x:'HTTP/2（2015 年）：一條連線可以同時送很多個請求（多工），不用排隊，也不用開好幾條。'},
+  {p:[['s','b','a.css'],['s','b','b.js'],['s','b','c.png']],x:'回應也是交錯著同時回來。另外還把標頭壓縮、改用二進位格式，傳得更省。'},
+  {p:[['s','b','a.css','wait'],['s','b','b.js ✕ 掉了','lost'],['s','b','c.png','wait']],x:'剩下一個問題：它底下還是 TCP。TCP 只要掉一個封包，就要等它重傳，同一條連線上的所有請求都跟著等。'}]},
+ {n:'HTTP/3',nodes:[['b','🧑‍💻','瀏覽器',100,125],['s','🌐','伺服器',460,125]],steps:[
+  {p:[['b','s','GET a.css','lock'],['b','s','GET b.js','lock'],['b','s','GET c.png','lock']],x:'HTTP/3（2022 年）：底層換成 QUIC，跑在 UDP 上。加密（TLS 1.3）是內建的，沒有不加密的 HTTP/3。'},
+  {p:[['s','b','a.css','lock'],['s','b','b.js ✕ 掉了','lost'],['s','b','c.png','lock']],x:'每個請求是獨立的串流。掉了一個封包，只有那一個要等重傳，其他的照常送達。'},
+  {at:'b',x:'還有一個好處：手機從 Wi-Fi 換到行動網路，IP 變了，連線可以延續，不用重來。'}]}],
+ evo:[['old','HTTP/1.0','每個請求都重建連線。現在幾乎只在很舊的設備或簡單的健康檢查看到。'],
+  ['ok','HTTP/1.1','到處都還在用，內部系統和 API 很常見，也是最好除錯的一版（純文字）。'],
+  ['use','HTTP/2','對外網站的基本配備。瀏覽器實際上只在 HTTPS 上使用它。'],
+  ['use','HTTP/3','瀏覽器和主要的 CDN 都支援。它走 UDP 443，防火牆沒放行的話會自動退回 HTTP/2，使用者不會察覺，只是比較慢。']],
+ tips:['管防火牆的人要知道：只開 TCP 443 的話，HTTP/3 是過不去的。','版本是瀏覽器和伺服器自動協商的，網址都一樣是 https://，使用者不用選。']},
+
+{id:'api',cat:'web',ic:'🔌',t:'API 是什麼',s:'程式和程式之間的服務窗口',
+ what:'API 是一個系統開給其他程式用的窗口：照規定的格式送請求，就會拿到規定格式的回應。人看的是網頁，程式看的是 API。',
+ scenes:[{n:'呼叫一支 API',nodes:[['c','📱','你的程式',100,125],['a','🔌','API 伺服器',460,125]],steps:[
+  {p:[['c','a','GET /users/42 ＋ 金鑰']],x:'請求有四個部分：方法（GET 是「讀取」）、路徑（要哪個資源）、標頭（帶身分憑據）、內容（讀取時通常沒有）。'},
+  {p:[['a','c','200 { "name": "Amy" }']],x:'回應有狀態碼和內容。200 是成功，內容通常是 JSON。'},
+  {p:[['c','a','POST /users ＋ 資料']],x:'POST 是「新增」。其他常見的：PUT 或 PATCH 是修改，DELETE 是刪除。'},
+  {p:[['a','c','201 已建立']],x:'2 開頭都是成功。201 表示東西建好了。'},
+  {p:[['c','a','GET /users/42（沒帶金鑰）','bad']],x:'如果沒帶身分憑據呢？'},
+  {p:[['a','c','401 未驗證','bad']],x:'4 開頭是「你送的請求有問題」：401 不知道你是誰、403 知道你是誰但沒權限、404 沒這個東西、429 你打太快了。'},
+  {at:'a',x:'5 開頭是「伺服器這邊出問題」，例如 500 程式出錯、503 暫時無法服務。看狀態碼的第一個數字，就知道該找哪一邊。'}]}],
+ evo:[['no','金鑰放在網址參數','網址會被記進瀏覽紀錄、代理伺服器和網站的紀錄檔，等於到處留底。要放在標頭。'],
+  ['no','金鑰寫死在程式或推上 Git','公開的程式庫會被自動掃描，金鑰幾分鐘內就可能被拿去用。改放在環境變數或密鑰管理服務。'],
+  ['old','SOAP／XML','格式嚴謹但笨重。新系統很少選它，不過舊系統和部分產業標準還在用，維護的人仍然要懂。'],
+  ['ok','API 金鑰（放標頭）','簡單，適合系統對系統。缺點是長期有效，要限制來源和權限，並定期輪替。'],
+  ['use','REST ＋ JSON','目前最普遍的做法，工具和文件最多。'],
+  ['use','OAuth 2.0／短效權杖','權杖有期限、有範圍，外洩的影響比較小。代表使用者存取資料時用這個。'],
+  ['ok','GraphQL、gRPC','各有適合的場合：前者讓前端自己決定要哪些欄位，後者適合內部服務之間的高速呼叫。']],
+ tips:['API 也是對外的入口，一樣要驗證身分、檢查權限、限制頻率、留紀錄。','「串接」就是指你的程式去呼叫別人的 API。']},
+
+{id:'dns',cat:'net',ic:'📒',t:'DNS 是什麼',s:'把名字換成 IP 的電話簿',
+ what:'DNS 把人記得住的網域名稱，換成電腦用的 IP 位址。它是分層查詢的：沒有哪一台主機知道全部答案。',
+ scenes:[{n:'查 www.example.tw',nodes:[['c','🧑‍💻','你的電腦',70,190],['r','📒','遞迴 DNS',230,190,'公司或電信業者的'],['root','🌍','根',400,45],['tld','🇹🇼','.tw',490,125],['auth','🏠','example.tw',400,205,'權威 DNS']],steps:[
+  {p:[['c','r','www.example.tw？']],x:'你的電腦把問題交給設定好的 DNS 伺服器（公司的或電信業者的）。它會替你跑完全部流程，所以叫「遞迴」解析器。'},
+  {p:[['r','root','www.example.tw？']],x:'它沒有快取的話，先問「根」伺服器。'},
+  {p:[['root','r','去問 .tw 的']],x:'根不知道答案，但知道 .tw 歸誰管。'},
+  {p:[['r','tld','www.example.tw？']],x:'再問 .tw 的伺服器。'},
+  {p:[['tld','r','去問 example.tw 的']],x:'.tw 也不知道，但知道 example.tw 這個網域的權威伺服器在哪。'},
+  {p:[['r','auth','www.example.tw？']],x:'最後問到權威伺服器，也就是網域主人自己設定紀錄的地方。'},
+  {p:[['auth','r','203.0.113.10']],x:'權威伺服器給出真正的答案。'},
+  {p:[['r','c','203.0.113.10']],x:'遞迴 DNS 把答案回給你，同時記進快取。在快取到期（TTL）之前，其他人問同一題就直接回答。'}]}],
+ evo:[['ok','傳統 DNS（UDP 53，明文）','仍是主流。查詢內容沒加密，路上看得到你查了什麼，回應也可能被偽造。'],
+  ['use','DNSSEC','替 DNS 紀錄加上數位簽章，能確認答案沒被竄改。它不加密，只防偽造。'],
+  ['ok','DoH／DoT（加密的 DNS）','查詢內容加密，保護隱私。企業要注意：瀏覽器自己走 DoH 會繞過內部 DNS 的過濾和紀錄，需要用政策管理。'],
+  ['old','手動改 hosts 檔','少數測試還會用。當成正式做法會沒人記得改過，之後很難查。'],
+  ['no','對外開放遞迴查詢','任何人都能叫你的 DNS 幫忙查，會被拿去當放大攻擊的跳板。遞迴只開給內部。']],
+ tips:['改了 DNS 紀錄沒馬上生效，多半是各地快取還沒到期。','常見紀錄：A（名稱對 IPv4）、AAAA（對 IPv6）、CNAME（別名）、MX（收信主機）、TXT（文字，常用來做網域驗證和寄信防偽）。','「網站掛了」有很大比例其實是 DNS 的問題。']},
+
+{id:'net',cat:'net',ic:'🌐',t:'網路是什麼',s:'IP、交換器、閘道、NAT 一次看懂',
+ what:'網路就是讓電腦互相送資料的路。同一個網段靠交換器直接送；要去別的網段，就交給閘道（路由器）轉送。',
+ scenes:[{n:'從你的電腦連到外面',nodes:[['pc','💻','你的電腦',70,170,'192.168.1.10'],['sw','🔀','交換器',215,170],['gw','🚪','路由器',360,170,'閘道 192.168.1.1'],['net','☁️','網際網路',500,170],['pr','🖨️','印表機',215,50,'192.168.1.20']],steps:[
+  {at:'pc',x:'每台設備有一個 IP 位址，加上子網路遮罩，就知道「哪些 IP 跟我同一個網段」。這裡是 192.168.1.x 都算自己人。'},
+  {p:[['pc','sw','給 192.168.1.20']],x:'要送給同網段的印表機：直接送，不用經過路由器。'},
+  {p:[['sw','pr','給 192.168.1.20']],x:'交換器認得每個插孔接的是誰（靠網卡的 MAC 位址），只把資料送到那一個孔。'},
+  {p:[['pc','sw','給 8.8.8.8']],x:'要送給外面的位址：不是自己人，就交給「預設閘道」。'},
+  {p:[['sw','gw','給 8.8.8.8']],x:'閘道通常是路由器或防火牆，負責決定下一站往哪走。'},
+  {p:[['gw','net','來源改成公共 IP']],x:'192.168 開頭是私有 IP，外面不認得。路由器出門前把來源換成公共 IP，並記下對照表。這叫 NAT。'},
+  {p:[['net','gw','回應']],x:'回應回到路由器的公共 IP。'},
+  {p:[['gw','pc','查對照表，轉回 192.168.1.10']],x:'路由器查對照表，知道這是誰要的，再轉回給你的電腦。'}]}],
+ evo:[['no','集線器（Hub）','收到資料就往所有孔送，慢而且誰都聽得到。早就被交換器取代。'],
+  ['old','整個單位一個大網段','一台中毒，整個網段都直接碰得到。改用 VLAN 把不同用途的設備分開，中間用防火牆管。'],
+  ['use','VLAN 分段 ＋ 網段間管制','辦公電腦、伺服器、印表機、訪客各自一段，只開必要的連線。'],
+  ['ok','只用 IPv4','還能用很久，但位址早就發完，靠 NAT 撐著。'],
+  ['use','IPv4、IPv6 雙軌','兩種都通。記得 IPv6 也要納入防火牆規則，不然等於開了一個沒人管的門。']],
+ tips:['ping 得到閘道但上不了網：問題在閘道之後。連閘道都 ping 不到：問題在你這一段（線、交換器、IP 設定）。','私有 IP 範圍：10.x.x.x、172.16 到 172.31、192.168.x.x。','169.254 開頭的 IP 表示電腦沒要到位址（DHCP 失敗）。']},
+
+{id:'db',cat:'data',ic:'🗄️',t:'資料庫是什麼',s:'資料表、SQL、交易、備份',
+ what:'資料庫是專門存取資料的系統：很多人同時讀寫不會亂、查得快、當機了資料還在。',
+ scenes:[{n:'存取資料',nodes:[['app','⚙️','應用程式',90,125],['db','🗄️','資料庫',300,125],['bk','💾','備份',490,125,'放在別的地方']],steps:[
+  {at:'db',x:'最常見的是關聯式資料庫：資料放在一張張資料表裡，每一列是一筆、每一欄是一個屬性，用「主鍵」分辨每一筆。表和表之間靠鍵值關聯。'},
+  {p:[['app','db','INSERT 一筆訂單']],x:'應用程式用 SQL 這種語言跟資料庫說話。INSERT 是新增。'},
+  {p:[['app','db','SELECT … WHERE 會員=42']],x:'SELECT 是查詢，WHERE 是條件。有建「索引」的欄位查起來很快，像書的目錄；沒有索引就要整張表從頭翻。'},
+  {p:[['db','app','符合的 3 筆']],x:'資料庫只回傳符合條件的資料。'},
+  {p:[['app','db','BEGIN：扣款 ＋ 入帳 → COMMIT']],x:'「交易」把好幾個動作綁在一起：全部成功才算數，中間任何一步失敗就全部還原。轉帳不會出現「扣了錢但沒入帳」。'},
+  {p:[['db','bk','定期備份']],x:'備份要放在資料庫主機以外的地方，而且要實際還原過才算數。沒驗證過的備份，等於不確定有沒有備份。'}]}],
+ evo:[['old','用共用的 Excel 當資料庫','多人同時改會互相覆蓋，沒有權限控管也沒有紀錄。資料一多就該搬進資料庫。'],
+  ['no','把使用者輸入直接拼進 SQL','這就是 SQL 注入的來源，攻擊者可以讀走或刪掉整個資料庫。'],
+  ['use','參數化查詢','SQL 指令和資料分開送，輸入的內容不會被當成指令執行。'],
+  ['no','應用程式用最高權限帳號連線','程式一旦被攻破，整個資料庫都失守。每個應用程式用自己的帳號，只給需要的權限。'],
+  ['no','資料庫直接對網際網路開放','連接埠會被持續掃描和猜密碼。只讓應用程式伺服器連得到。'],
+  ['old','只備份、從不演練還原','真的出事才發現備份壞掉或還原要三天。'],
+  ['use','定期演練還原','知道還原要多久、最多會掉多少資料，這兩個數字才是備份的重點。']],
+ tips:['常見的關聯式資料庫：SQL Server、Oracle、MySQL、PostgreSQL。','另一大類是 NoSQL（例如 MongoDB、Redis），不用固定的表格結構，適合特定用途，不是用來取代關聯式資料庫的。']},
+
+{id:'upload',cat:'data',ic:'📤',t:'傳檔案的方式',s:'FTP、SFTP、網路芳鄰、網頁上傳，哪些該換了',
+ what:'把檔案從一邊送到另一邊有很多種做法。舊做法多半沒有加密或沒有管制，現在的做法重點是：加密、知道是誰傳的、傳了什麼有紀錄。',
+ scenes:[{n:'FTP（明文）',nodes:[['c','🧑‍💻','你',80,125],['m','🕵️','路上的人',280,125],['s','📁','FTP 伺服器',480,125]],steps:[
+  {p:[['c','m','USER amy／PASS 1234','bad']],x:'FTP 是 1970 年代的設計，當時沒有考慮竊聽。帳號和密碼直接用明文送出。'},
+  {p:[['m','s','USER amy／PASS 1234','bad']],x:'路上的人不用破解任何東西，抓封包就看得到。'},
+  {p:[['c','m','薪資表.xlsx 的內容','bad']],x:'檔案內容也是明文。'},
+  {p:[['m','s','薪資表.xlsx 的內容','bad']],x:'所以 FTP 不該再用來傳任何需要保護的東西。'}]},
+ {n:'SFTP（加密）',nodes:[['c','🧑‍💻','你',80,125],['m','🕵️','路上的人',280,125],['s','📁','SFTP 伺服器',480,125]],steps:[
+  {p:[['c','m','加密的登入','lock']],x:'SFTP 跑在 SSH 上面，從登入開始就是加密的。可以用金鑰登入，不用密碼。'},
+  {p:[['m','s','加密的登入','lock']],x:'路上的人只看得到有一條 SSH 連線，看不到帳密。'},
+  {p:[['c','m','加密的檔案','lock']],x:'檔案內容也加密。只用一個連接埠（22），防火牆很好設定。'},
+  {p:[['m','s','加密的檔案','lock']],x:'注意：SFTP 和 FTPS 是兩種不同的東西。FTPS 是在舊的 FTP 外面加 TLS。'}]},
+ {n:'網頁直傳雲端儲存',nodes:[['b','🧑‍💻','瀏覽器',80,180],['be','⚙️','後端',280,50],['st','🪣','物件儲存',480,180]],steps:[
+  {p:[['b','be','我要上傳 report.pdf','lock']],x:'現在的網站常用這種做法。瀏覽器先告訴後端：我要傳什麼檔、多大。'},
+  {p:[['be','b','一次性上傳網址（幾分鐘有效）','lock']],x:'後端確認你有權限後，發一個有期限、只能傳這一個檔的專用網址（預簽名網址）。'},
+  {p:[['b','st','PUT 檔案','lock']],x:'瀏覽器直接把檔案傳到儲存服務，不經過後端。大檔案不會拖垮網站。'},
+  {p:[['st','be','傳好了','lock']],x:'儲存服務通知後端。後端再做掃毒、檢查檔案類型，通過了才讓別人下載。'}]}],
+ evo:[['no','FTP','帳密和內容都是明文。Chrome 和 Firefox 已在 2021 年移除 FTP 支援。'],
+  ['no','SMB 1.0（舊版網路芳鄰）','2017 年的 WannaCry 勒索病毒就是靠它擴散。新版 Windows 預設不安裝。'],
+  ['no','用私人雲端硬碟傳公務資料','資料離開了單位的管理範圍，離職或帳號被盜時收不回來。'],
+  ['old','scp 的舊協定','設計老舊、有已知缺陷。OpenSSH 9.0 起，scp 指令預設已改走 SFTP 協定。'],
+  ['old','Email 附件傳大檔或敏感資料','有大小限制、寄出就收不回、容易寄錯人。改用有期限、可撤回的分享連結。'],
+  ['old','USB 隨身碟','常見的惡意程式入口，也容易遺失。很多單位已經管制或停用。'],
+  ['ok','TFTP','沒有驗證也沒有加密，只適合網路設備開機、更新韌體，而且要放在隔離的管理網段。'],
+  ['ok','FTPS','有加密，但要開一段連接埠範圍，防火牆設定麻煩。跟舊系統對接時還會遇到。'],
+  ['use','SFTP','系統之間交換檔案的主流。搭配金鑰登入、限制可存取的目錄。'],
+  ['use','SMB 3.x（內部檔案分享）','支援加密和簽章。只在內部網路使用，445 連接埠不要對網際網路開放。'],
+  ['use','HTTPS 網頁上傳','要限制大小和檔案類型（看內容不只看副檔名）、存到網站目錄以外、掃毒。'],
+  ['use','預簽名網址直傳物件儲存','網址有期限、只限單一檔案，適合大檔案和大量使用者。'],
+  ['use','rsync over SSH','只傳有變動的部分，適合大量檔案的定期同步和備份。']],
+ tips:['選傳檔方式時問三件事：路上有沒有加密？知不知道是誰傳的？有沒有留下紀錄？','接收檔案的一方永遠要假設檔案可能有問題：掃毒、檢查類型、不要放在可以被執行的位置。']},
+
+{id:'cert',cat:'sec',ic:'📜',t:'憑證是什麼',s:'誰發的、瀏覽器怎麼驗、為什麼效期越來越短',
+ what:'憑證是網站的身分證：由受信任的憑證機構（CA）簽發，證明「這把公鑰屬於這個網域」。瀏覽器靠它確認沒有連到冒牌網站。',
+ scenes:[{n:'申請和驗證',nodes:[['s','🌐','網站',80,185,'私鑰留在這裡'],['ca','🏛️','憑證機構 CA',280,50],['b','🧑‍💻','瀏覽器',480,185,'內建信任的根憑證']],steps:[
+  {at:'s',x:'網站先產生一對金鑰：私鑰自己保管，絕不外流；公鑰可以公開。'},
+  {p:[['s','ca','申請：網域 ＋ 公鑰']],x:'網站把網域名稱和公鑰交給憑證機構，申請憑證。'},
+  {p:[['ca','s','請證明你管得到這個網域']],x:'憑證機構要先確認你真的是網域的主人，例如要你在網站或 DNS 放一段指定的內容。'},
+  {p:[['s','ca','放好了']],x:'憑證機構檢查，確認無誤。'},
+  {p:[['ca','s','簽好的憑證']],x:'憑證機構用自己的私鑰在憑證上簽章。憑證內容包含：網域、公鑰、有效期限、簽發者。'},
+  {p:[['b','s','你好，我要連線']],x:'之後有人來連線時。'},
+  {p:[['s','b','憑證 ＋ 中繼憑證']],x:'網站出示憑證。'},
+  {at:'b',x:'瀏覽器檢查四件事：簽發者能一路追到我內建信任的根憑證嗎？憑證上的網域和網址一樣嗎？在有效期限內嗎？有沒有被撤銷？全部通過才顯示鎖頭。'}]}],
+ evo:[['no','SHA-1 簽章、RSA 1024 位元的憑證','強度不足，瀏覽器已不接受。'],
+  ['old','每年手動更換一次','公開憑證的效期上限正在縮短：2026 年 3 月 15 日起最長 200 天，2027 年 3 月 15 日起 100 天，2029 年 3 月 15 日起 47 天。靠人記得去換已經不可行。'],
+  ['ok','自簽憑證','沒有經過憑證機構，瀏覽器會警告。只適合測試環境。讓使用者習慣按「繼續前往」是很危險的事。'],
+  ['ok','萬用憑證（*.example.com）','一張管所有子網域，方便。但私鑰一外洩，所有子網域一起受影響。'],
+  ['ok','內部自建 CA','內部系統用。要把根憑證派送到所有電腦，並保護好 CA 的私鑰。'],
+  ['use','公開 CA ＋ 自動更新（ACME）','由程式自動申請、安裝、到期前更新。效期變短之後，這是唯一撐得住的做法。'],
+  ['use','憑證到期監控','不管有沒有自動化，都要有東西在到期前提醒。憑證過期是最常見的「自己造成的當機」。']],
+ tips:['憑證過期、網域不符、簽發者不被信任，是瀏覽器跳警告的三大原因。','中繼憑證沒裝好時，有些裝置連得上、有些連不上，很容易誤判成別的問題。','上面的效期時程是業界組織 CA/Browser Forum 在 2025 年通過的決議，適用於公開信任的網站憑證。']},
+
+{id:'auth',cat:'sec',ic:'🔑',t:'登入驗證的演進',s:'密碼、簡訊碼、驗證 App、Passkey',
+ what:'驗證就是證明「你是你」。只靠密碼已經不夠，現在的方向是多因素，而且要選擇不怕釣魚的那一種。',
+ scenes:[{n:'驗證碼擋不住釣魚',nodes:[['u','🧑','你',80,125],['f','🎣','假網站',280,125,'examp1e.com'],['r','🌐','真網站',480,125,'example.com']],steps:[
+  {p:[['u','f','帳號 ＋ 密碼','bad']],x:'你收到一封信，點進一個長得一模一樣的假登入頁，輸入了帳號密碼。'},
+  {p:[['f','r','帳號 ＋ 密碼','bad']],x:'假網站背後的程式立刻把你的帳密轉送給真網站。'},
+  {p:[['r','f','請輸入驗證碼']],x:'真網站要求第二因素。假網站把同樣的畫面顯示給你。'},
+  {p:[['u','f','驗證碼 482913','bad']],x:'你照著輸入了簡訊或 App 上的 6 位數。'},
+  {p:[['f','r','驗證碼 482913','bad']],x:'假網站在有效時間內轉送過去，登入成功。攻擊者拿到了你的登入狀態。會被人「照著抄」的驗證碼，擋不住這種即時轉送。'}]},
+ {n:'Passkey 為什麼不怕',nodes:[['u','🧑','你的裝置',80,125,'存著私鑰'],['f','🎣','假網站',280,125,'examp1e.com'],['r','🌐','真網站',480,125,'example.com']],steps:[
+  {at:'u',x:'Passkey（FIDO2）是一對金鑰：私鑰留在你的裝置或安全金鑰裡，公鑰存在網站。註冊時，這把金鑰就綁定了「example.com」這個網域。'},
+  {p:[['f','u','請登入','bad']],x:'你一樣被騙到假網站。'},
+  {p:[['u','f','沒有這個網域的金鑰','wait']],x:'瀏覽器看的是實際的網域 examp1e.com，找不到對應的金鑰，根本簽不出東西。人眼會看錯網址，程式不會。'},
+  {p:[['u','r','用私鑰簽章（指紋解鎖）','lock']],x:'只有在真正的 example.com，裝置才會用私鑰簽章。私鑰從頭到尾沒有離開裝置，也沒有任何可以被抄走的碼。'}]}],
+ evo:[['no','安全提問（你的小學是？）','答案查得到、猜得到，等於一組更弱的密碼。'],
+  ['old','只靠密碼','密碼會被重複使用、被釣走、在別的網站外洩後拿來試。重要系統一定要加第二因素。'],
+  ['old','強制定期換密碼','美國 NIST 的指引已不建議沒有外洩跡象就強制定期更換，因為大家只會改尾數。不過各單位仍有自己的規定，台灣的資通系統防護基準也寫明依機關的密碼效期規定辦理，所以以你所屬單位的規定為準。'],
+  ['ok','簡訊驗證碼','比只有密碼好很多，但門號可能被冒名換卡，驗證碼也能被釣魚頁即時轉送。'],
+  ['ok','驗證 App 的 6 位數（TOTP）','不依賴電信網路，比簡訊好。一樣擋不住即時轉送的釣魚。'],
+  ['ok','手機推播確認','方便，但攻擊者會連續狂發，賭你按錯。要搭配「輸入畫面上的數字」才可靠。'],
+  ['use','長密碼 ＋ 密碼管理器','長度比複雜度有用。每個網站用不同的密碼，交給管理器去記。'],
+  ['use','FIDO2 安全金鑰／Passkey','綁定網域，不怕釣魚。管理者帳號和重要系統優先採用。'],
+  ['use','單一登入（SSO）','一個帳號登入多個系統，離職時停一個帳號就全部失效。入口本身一定要有多因素。']],
+ tips:['三種因素：你知道的（密碼）、你擁有的（手機、金鑰）、你本身的（指紋、臉）。多因素是指用到其中兩種以上。','收到不是自己觸發的驗證通知，代表密碼已經外洩了：不要按同意，馬上改密碼。']},
+
+{id:'remote',cat:'sec',ic:'🖧',t:'遠端連線的演進',s:'Telnet、SSH、遠端桌面、VPN、跳板機',
+ what:'遠端連線讓你不用到現場就能操作另一台電腦。它也是攻擊者最想拿到的入口，所以重點是：加密、多因素、不要直接暴露在網際網路上。',
+ scenes:[{n:'遠端桌面直接對外',nodes:[['a','🥷','攻擊者',80,125,'全世界任何地方'],['s','🖥️','伺服器',460,125,'3389 對外開放']],steps:[
+  {p:[['a','s','掃描：誰開著 3389？','bad']],x:'網際網路上隨時有人在掃描所有 IP。遠端桌面的連接埠一對外開放，很快就會被發現。'},
+  {p:[['a','s','猜密碼 ×10000','bad']],x:'接著是自動化的猜密碼，用外洩過的帳密清單一組一組試。'},
+  {p:[['a','s','登入成功','bad']],x:'只要有一個弱密碼帳號就進來了。勒索軟體事件很常是這樣開始的。'}]},
+ {n:'VPN ＋ 多因素 ＋ 跳板機',nodes:[['u','🧑‍💻','你',70,125],['v','🛡️','VPN',215,125,'多因素驗證'],['j','🚉','跳板機',360,125,'留下操作紀錄'],['s','🖥️','伺服器',500,125,'不對外']],steps:[
+  {p:[['u','v','帳密 ＋ 第二因素','lock']],x:'伺服器不直接對外。你先連 VPN，而且要通過多因素驗證。'},
+  {p:[['v','j','只放行到跳板機','lock']],x:'進了 VPN 也不是哪裡都能去，只能連到跳板機。'},
+  {p:[['j','s','用你個人的帳號登入','lock']],x:'從跳板機再連到目標伺服器。誰、什麼時候、做了什麼，都有紀錄可查。'},
+  {at:'s',x:'伺服器只接受來自跳板機的遠端連線。就算有人拿到密碼，從外面也碰不到它。'}]}],
+ evo:[['no','Telnet、rsh','帳密和所有操作都是明文。設備上應該關掉，改用 SSH。'],
+  ['no','遠端桌面（RDP）直接對網際網路開放','會被持續掃描和猜密碼，也是歷來多個重大漏洞的目標。'],
+  ['no','沒有加密的 VNC','畫面和鍵盤輸入都能被側錄。'],
+  ['no','自己裝的遠端控制軟體','未經核准的遠端工具等於在防火牆上自己開了一個洞，資訊單位看不到也管不到。'],
+  ['old','大家共用一組管理帳號','出事時查不出是誰做的。廠商維護也一樣要用個人帳號。'],
+  ['old','SSH 用密碼登入、root 直接登入','會被猜密碼。改用金鑰登入，先用一般帳號進去再提升權限。'],
+  ['ok','VPN','還是最普遍的做法。VPN 設備本身就在對外第一線，一定要跟上修補，並強制多因素。'],
+  ['use','SSH 金鑰登入','私鑰要加密碼保護，不要放在共用的地方。'],
+  ['use','跳板機／特權存取管理','集中入口、個人帳號、有時限的授權、操作側錄。'],
+  ['use','零信任網路存取（ZTNA）','不是「進了 VPN 就全通」，而是每次存取都看身分和裝置狀態，只給到單一應用程式。']],
+ tips:['廠商遠端維護是最容易被忽略的入口：帳號要有期限、用完就關、操作要留紀錄。','方便和安全在這裡直接衝突，所以更需要一條大家都願意走的正式管道，否則人會自己找旁門。']},
+
+{id:'crypto',cat:'sec',ic:'🧮',t:'加密、雜湊、編碼',s:'三個常被搞混的東西，還有哪些演算法該退場',
+ what:'加密是鎖起來，有鑰匙可以解開；雜湊是算出指紋，回不去；編碼只是換個寫法，任何人都能換回來，完全沒有保護作用。',
+ scenes:[{n:'網站怎麼存你的密碼',nodes:[['u','🧑','你',80,125],['w','⚙️','網站',280,125],['db','🗄️','資料庫',480,125]],steps:[
+  {p:[['u','w','註冊：密碼 Tr0ub4dor','lock']],x:'註冊時，密碼經由 HTTPS 送到網站。'},
+  {at:'w',x:'網站不該把密碼原樣存起來。它先加上一段隨機的「鹽」，再用專門設計得很慢的雜湊演算法算出一個結果。'},
+  {p:[['w','db','存：鹽 ＋ 雜湊值']],x:'資料庫裡只有鹽和雜湊值。雜湊是單向的，沒有辦法從結果算回密碼。'},
+  {p:[['u','w','登入：密碼 Tr0ub4dor','lock']],x:'登入時，你再送一次密碼。'},
+  {p:[['db','w','取出鹽 ＋ 雜湊值']],x:'網站用同樣的鹽、同樣的演算法再算一次，跟存的值比對。一樣就是對的。網站自己也不知道你的密碼是什麼。'},
+  {at:'db',x:'就算資料庫整個被偷，攻擊者只能一個一個猜。「鹽」讓每個人的結果都不同，不能用查表的；「慢」讓每猜一次都很花時間。'}]}],
+ evo:[['no','用明文存密碼','資料庫一外洩，所有人的密碼直接曝光。網站如果能把你的舊密碼寄給你，就是這種。'],
+  ['no','把 Base64 當加密','Base64 是編碼，任何人都能直接轉回來。'],
+  ['no','用 MD5、SHA-1 存密碼或做數位簽章','兩者都已經能製造出碰撞，而且算得太快，很容易被大量猜測。'],
+  ['no','DES、RC4','早就能被破解。'],
+  ['old','3DES','強度和效能都落後，各項標準已陸續停用。'],
+  ['old','只加鹽的 SHA-256 存密碼','SHA-256 本身沒有問題，但它是設計來算得快的，用在密碼上擋不住大量猜測。'],
+  ['no','RSA 1024 位元','長度不足。'],
+  ['use','AES（搭配 GCM 模式）、ChaCha20','目前的對稱式加密主流，用來加密資料本身。'],
+  ['use','RSA 2048 位元以上、橢圓曲線（ECC）','非對稱式加密，用在金鑰交換和數位簽章。'],
+  ['use','SHA-256 以上','用來驗證檔案或訊息有沒有被改過。'],
+  ['use','bcrypt、scrypt、Argon2id','專門用來存密碼的慢雜湊。'],
+  ['ok','後量子密碼','為了防範未來的量子電腦，美國 NIST 在 2024 年公布了第一批標準（例如 ML-KEM）。瀏覽器和大型服務已經開始導入，可以先盤點自己哪裡用了會受影響的演算法。']],
+ tips:['對稱式：加密和解密用同一把鑰匙，快。非對稱式：公鑰加密、私鑰解密，慢但不用事先交換祕密。HTTPS 是兩種搭配用：先用非對稱談好一把鑰匙，之後用對稱加密傳資料。','不要自己發明加密方法，用現成、公開、被大量檢驗過的。']},
+
+{id:'wifi',cat:'sec',ic:'📶',t:'Wi-Fi 的安全',s:'WEP、WPA2、WPA3，企業該怎麼驗證',
+ what:'無線訊號是往四面八方發的，在範圍內的人都收得到。所以無線網路的安全，靠的是加密和「誰可以連」的驗證。',
+ scenes:[{n:'企業無線網路（802.1X）',nodes:[['d','💻','你的筆電',70,170],['ap','📶','無線基地台',215,170],['ra','🧾','RADIUS',360,170,'驗證伺服器'],['ad','👥','帳號目錄',500,170],['x','🏢','內部網路',215,50]],steps:[
+  {p:[['d','ap','我要連線']],x:'企業無線網路不用「大家共用一組密碼」，而是每個人用自己的帳號或憑證。'},
+  {p:[['ap','ra','這個人可以連嗎？']],x:'基地台自己不做決定，把驗證工作轉交給 RADIUS 伺服器。'},
+  {p:[['d','ra','個人帳密或憑證','lock']],x:'你的筆電和 RADIUS 之間建立加密通道，在裡面送出你個人的身分資料。筆電也要驗證 RADIUS 的憑證，免得把帳密交給假基地台。'},
+  {p:[['ra','ad','查帳號']],x:'RADIUS 向帳號目錄確認：帳號存在嗎？還在職嗎？屬於哪個群組？'},
+  {p:[['ra','ap','通過，放到員工網段']],x:'驗證通過，還可以依身分指定不同的網段：員工、廠商、訪客各走各的。'},
+  {p:[['ap','x','放行']],x:'每個人有自己的加密金鑰。有人離職，停掉他的帳號就好，不用全公司改密碼。'}]}],
+ evo:[['no','不加密的開放網路','同一個範圍內的人都能看到沒加密的流量。'],
+  ['no','WEP','幾分鐘就能破解，2004 年就已經被淘汰。'],
+  ['no','WPA（TKIP）','當年取代 WEP 的過渡方案，同樣已被淘汰。'],
+  ['no','WPS 的 PIN 碼連線','PIN 碼可以被暴力猜出來。基地台上應該關掉。'],
+  ['old','把隱藏網路名稱、鎖 MAC 位址當成安全措施','網路名稱一樣抓得到，MAC 位址可以偽造。可以做，但不能只靠它。'],
+  ['ok','WPA2 個人版（共用密碼）','家用和小型環境夠用，密碼要夠長。缺點是有人離開就該換密碼，實務上常常沒換。'],
+  ['use','WPA3 個人版','改善了共用密碼被離線猜測的問題。'],
+  ['use','WPA2／WPA3 企業版（802.1X）','每個人用自己的帳號或憑證，可以個別停用、可以查是誰連的。'],
+  ['use','訪客網路和內部網路分開','訪客只能上網，碰不到內部系統。']],
+ tips:['設備太舊不支援新的加密方式時，把它們集中到獨立的網段並限制連線，而不是把整個網路的安全等級降下來配合。','在公共 Wi-Fi 上，重要的事情確認是 HTTPS 再做，或是用 VPN。']}
+];
+const ST={use:'建議使用',ok:'可用，有條件',old:'逐步淘汰',no:'不要再用'};
+
+// ── 畫面 ─────────────────────────────────────────────
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+let seen={};try{seen=JSON.parse(localStorage.getItem('itcram_v1')||'{}')||{};}catch(e){}
+const save=()=>{try{localStorage.setItem('itcram_v1',JSON.stringify(seen));}catch(e){}};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function list(){
+ const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';
+ for(const [cid,cn] of CATS){
+  const ts=T.filter(t=>t.cat===cid&&(!q||(t.t+t.s+t.what+(t.evo||[]).map(e=>e[1]).join(' ')).toLowerCase().includes(q)));
+  if(!ts.length)continue;
+  const h=document.createElement('h2');h.className='cat';h.textContent=cn;L.appendChild(h);
+  const g=document.createElement('div');g.className='grid';L.appendChild(g);
+  for(const t of ts){const b=document.createElement('button');b.className='tp';b.innerHTML='<span class="ic" aria-hidden="true">'+t.ic+'</span><span><b>'+t.t+'</b><span class="s">'+t.s+'</span></span>'+(seen[t.id]?'<span class="done">✓ 看過</span>':'');b.onclick=()=>{location.hash=t.id;};g.appendChild(b);}
+ }
+ if(!L.children.length)L.innerHTML='<p class="lead">找不到符合的主題。</p>';
+}
+$('q').addEventListener('input',list);
+
+let cur=null,si=0,step=-1,timer=0,raf=0,auto=false;
+function stop(){clearTimeout(timer);cancelAnimationFrame(raf);}
+function open(t){
+ stop();cur=t;si=0;auto=false;seen[t.id]=1;save();
+ $('home').hidden=true;const V=$('view');V.hidden=false;
+ let h='<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bk">← 全部主題</button><h2>'+t.ic+' '+t.t+'</h2></div><p class="what">'+t.what+'</p>';
+ if(t.scenes.length>1)h+='<div class="tabs" role="tablist">'+t.scenes.map((s,i)=>'<button class="tab" role="tab" data-i="'+i+'">'+s.n+'</button>').join('')+'</div>';
+ h+='<div class="stage"><svg id="sv" viewBox="0 0 560 262" role="img" aria-label="示意圖"></svg></div><div class="cap" aria-live="polite"><div class="stepno" id="sn"></div><div class="chips" id="ch"></div><p id="tx"></p></div>'
+  +'<div class="ctl"><button class="btn" id="pv">上一步</button><button class="btn pri" id="nx">下一步</button><button class="btn" id="au">自動播放</button><div class="dots" id="dots"></div></div>';
+ if(t.evo)h+='<h3>現在該用哪一種</h3><div class="evo">'+t.evo.map(e=>'<div class="ev"><span class="st '+e[0]+'">'+ST[e[0]]+'</span><div><b>'+e[1]+'</b><span class="d">'+e[2]+'</span></div></div>').join('')+'</div>';
+ if(t.tips)h+='<h3>順便記一下</h3><ul class="tips">'+t.tips.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ const i=T.indexOf(t),n=T[(i+1)%T.length];
+ h+='<div class="ctl" style="margin-top:6px"><button class="btn" id="nt">下一個主題：'+n.t+' →</button></div></div>';
+ V.innerHTML=h;
+ $('bk').onclick=()=>{location.hash='';};$('nt').onclick=()=>{location.hash=n.id;};
+ V.querySelectorAll('.tab').forEach(b=>b.onclick=()=>scene(+b.dataset.i));
+ $('pv').onclick=()=>{setAuto(false);go(step-1);};$('nx').onclick=()=>{setAuto(false);go(step+1>=S().steps.length?0:step+1);};
+ $('au').onclick=()=>{setAuto(!auto);if(auto)go(step+1>=S().steps.length?0:step+1);};
+ scene(0);window.scrollTo(0,0);
+}
+const S=()=>cur.scenes[si];
+function setAuto(v){auto=v;clearTimeout(timer);const b=$('au');if(b)b.textContent=v?'暫停':'自動播放';}
+let ND={};
+function scene(i){
+ stop();si=i;step=-1;const sc=S(),sv=$('sv');sv.innerHTML='';ND={};
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));
+ const P={};sc.nodes.forEach(n=>P[n[0]]={x:n[3],y:n[4]});
+ const done=new Set();
+ sc.steps.forEach(s=>(s.p||[]).forEach(p=>{const k=[p[0],p[1]].sort().join('|');if(done.has(k))return;done.add(k);el('line',{class:'ln',x1:P[p[0]].x,y1:P[p[0]].y,x2:P[p[1]].x,y2:P[p[1]].y},sv);}));
+ sc.nodes.forEach(n=>{const g=el('g',{class:'nd',transform:'translate('+n[3]+','+n[4]+')'},sv);el('rect',{x:-58,y:-34,width:116,height:68,rx:14},g);
+  const e=el('text',{y:-6,'font-size':24},g);e.textContent=n[1];const t=el('text',{class:'nm',y:22},g);t.textContent=n[2];
+  if(n[5]){const s=el('text',{class:'sb',y:50},g);s.textContent=n[5];}ND[n[0]]={g,x:n[3],y:n[4]};});
+ el('g',{id:'pks'},sv);
+ // 舞台高度跟著節點位置裁切，只有一排節點時不留大片空白
+ {const ys=sc.nodes.map(n=>n[4]),y0=Math.max(0,Math.min(...ys)-62),y1=Math.min(262,Math.max(...ys)+66);sv.setAttribute('viewBox','0 '+y0+' 560 '+(y1-y0));}
+ $('dots').innerHTML=sc.steps.map(()=>'<i></i>').join('');
+ go(0);
+}
+const wid=s=>{let w=0;for(const c of s)w+=c.charCodeAt(0)>255?13.5:7.6;return Math.max(44,w+18);};
+function go(n){
+ const sc=S();if(n<0)n=0;if(n>=sc.steps.length){setAuto(false);return;}
+ stop();step=n;const s=sc.steps[n],pk=document.getElementById('pks');pk.innerHTML='';
+ for(const k in ND)ND[k].g.setAttribute('class','nd');
+ $('sn').textContent='第 '+(n+1)+' 步，共 '+sc.steps.length+' 步';$('tx').textContent=s.x;
+ $('dots').querySelectorAll('i').forEach((d,i)=>d.className=i<=n?'on':'');
+ $('pv').disabled=n===0;$('nx').textContent=n+1>=sc.steps.length?'從頭再看':'下一步';
+ const nm=id=>sc.nodes.find(x=>x[0]===id)[2];
+ $('ch').innerHTML=(s.p||[]).map(p=>'<span class="chip '+(p[3]==='lost'?'bad':p[3]||'')+'">'+nm(p[0])+' → '+nm(p[1])+'：'+(p[3]==='lock'?'🔒 ':'')+p[2].replace(/</g,'&lt;')+'</span>').join('');
+ if(s.at){ND[s.at].g.setAttribute('class','nd on'+(still?'':' pulse'));}
+ const ps=(s.p||[]).map((p,i,a)=>{const A=ND[p[0]],B=ND[p[1]];A.g.setAttribute('class','nd on');B.g.setAttribute('class','nd on');
+  const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),off=(i-(a.length-1)/2)*30,lab=(p[3]==='lock'?'🔒 ':'')+p[2],w=wid(lab);
+  const g=el('g',{class:'pk '+(p[3]==='lost'?'bad':p[3]||'')},pk);el('rect',{x:-w/2,y:-13,width:w,height:26,rx:13},g);el('text',{},g).textContent=lab;
+  return {g,A,dx,dy,ox:-dy/L*off,oy:dx/L*off,stopAt:p[3]==='lost'?.5:p[3]==='wait'?.3:.5,full:!p[3]||p[3]==='lock'||p[3]==='bad',d:i*140};});
+ // 封包從起點走到終點，再回到線的中間停住，方便看標籤
+ const D=1100,t0=performance.now();
+ const put=(o,k)=>{o.g.setAttribute('transform','translate('+(o.A.x+o.dx*k+o.ox)+','+(o.A.y+o.dy*k+o.oy)+')');};
+ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+ if(still||!ps.length){ps.forEach(o=>put(o,.5));next();return;}
+ ps.forEach(o=>put(o,.16));
+ (function fr(now){let busy=false;for(const o of ps){let x=(now-t0-o.d)/D;if(x<0){busy=true;continue;}if(x<1)busy=true;else x=1;
+   let k;if(o.full){k=x<.75?.16+ease(x/.75)*.68:.84-ease((x-.75)/.25)*.34;}else k=.16+ease(x)*(o.stopAt-.16);put(o,k);}
+  if(busy)raf=requestAnimationFrame(fr);else next();})(t0);
+ function next(){if(auto)timer=setTimeout(()=>{if(step+1>=S().steps.length)setAuto(false);else go(step+1);},Math.max(2400,s.x.length*85));}
+}
+function route(){const id=decodeURIComponent(location.hash.slice(1)),t=T.find(x=>x.id===id);if(t)open(t);else{stop();cur=null;$('view').hidden=true;$('view').innerHTML='';$('home').hidden=false;list();}}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(!cur||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){setAuto(false);go(step+1);}if(e.key==='ArrowLeft'){setAuto(false);go(step-1);}});
+route();
+</script>
+</body>
+</html>
