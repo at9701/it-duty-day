@@ -893,20 +893,24 @@ url:{nodes:[['b','🧑‍💻','瀏覽器',80,170],['d','📒','DNS',280,50],['s
   else S.push({p:F.map(f=>['s','b',f,'lock']),x:'三個回應同時回來。',scr:['ok','HTTP/3：三個檔案同時傳，連線建立也最快']});return S;}},
 
 api:{nodes:[['c','📱','你的程式',100,125],['a','🔌','API 伺服器',460,125]],
- ui:[['sel','m','方法',[['GET','GET（讀取）'],['POST','POST（新增）'],['DELETE','DELETE（刪除）']]],['sel','path','路徑',[['/users','/users'],['/users/42','/users/42'],['/users/999','/users/999（不存在）'],['/admin/users','/admin/users（管理用）']]],['tog','key','帶上金鑰',1],['btn','send','送出請求'],['btn','flood','連續送 50 次']],
- intro:'自己組一個 API 請求：選方法、選路徑、決定要不要帶金鑰，然後送出，看伺服器回什麼狀態碼。',
+ ui:[['sel','srv','這個 API 的做法',[['good','檢查金鑰和權限，限制次數'],['open','不檢查金鑰，不限制次數']]],['sel','m','方法',[['GET','GET（讀取）'],['POST','POST（新增）'],['DELETE','DELETE（刪除）']]],['sel','path','路徑',[['/users','/users'],['/users/42','/users/42'],['/users/999','/users/999（不存在）'],['/admin/users','/admin/users（管理用）']]],['tog','key','帶上金鑰',1],['btn','send','送出請求'],['btn','flood','連續送 50 次']],
+ intro:'自己組一個 API 請求：選方法、選路徑、決定要不要帶金鑰，然後送出，看伺服器回什麼狀態碼。再把 API 的做法換成「不檢查金鑰」，比較同樣的請求得到什麼。',
  run(a,v){const req=v.m+' '+v.path,hd=v.m+' '+v.path+' HTTP/1.1\nHost: api.example\n'+(v.key?'Authorization: Bearer sk_live_…\n':'')+(v.m==='POST'?'Content-Type: application/json\n\n{"name":"Bob"}':'');
+  const open=v.srv==='open';
+  if(a==='flood'&&open)return [{p:[['c','a','GET /users/1'],['c','a','GET /users/2'],['c','a','GET /users/3']],x:'程式把編號從 1 開始逐一遞增，一秒內送出 50 個請求。這個 API 沒有限制次數。',w:['HTTP 請求 ×50','GET /users/1 HTTP/1.1\nGET /users/2 HTTP/1.1\nGET /users/3 HTTP/1.1\n…']},{p:[['a','c','200 OK × 50','bad']],x:'每一個請求都得到回應。照這個方式繼續送，任何人都可以把全部使用者的資料取走，不需要帳號。',scr:['bad','50 筆使用者資料\n沒有任何限制']}];
   if(a==='flood')return [{p:[['c','a',req],['c','a',req],['c','a',req]],x:'你的程式在一秒內送了 50 個請求。',w:['HTTP 請求 ×50',hd]},{at:'a',x:'API 會限制每個金鑰在一段時間內能呼叫幾次，免得一個使用者拖垮所有人。超過就先擋下。'},{p:[['a','c','429 Too Many Requests','bad']],x:'回 429，並在標頭告訴你多久之後可以再試。程式遇到 429 應該依指示等待後再重試。',w:['HTTP 回應','HTTP/1.1 429 Too Many Requests\nRetry-After: 30\n\n{"error":"rate_limit_exceeded"}'],scr:['bad','429 太頻繁了\n30 秒後再試']}];
   let code,body,why,ok=false;const one=v.path==='/users/42',none=v.path==='/users/999',list=v.path==='/users';
-  if(!v.key){code='401 Unauthorized';body='{"error":"missing_api_key"}';why='沒有帶金鑰，API 不知道你是誰，後面的事情連看都不看。';}
+  if(open&&(v.path==='/admin/users'||!v.key)&&v.m==='GET'&&!none){ok=true;code='200 OK';body=v.path==='/admin/users'?'[{"id":42,"name":"Amy","email":"amy@example.com","role":"admin"},…]':list?'[{"id":42,"name":"Amy"},{"id":43,"name":"Ken"}]':'{"id":42,"name":"Amy"}';why='這個 API 沒有檢查金鑰和權限。'+(v.path==='/admin/users'?'管理用的路徑也照常回應，內容包含每位使用者的 Email 和角色。':'沒有帶金鑰的請求也得到資料。')+'知道網址的人都可以呼叫。';}
+  else if(!v.key&&!open){code='401 Unauthorized';body='{"error":"missing_api_key"}';why='沒有帶金鑰，API 不知道你是誰，後面的事情連看都不看。';}
   else if(v.path==='/admin/users'){code='403 Forbidden';body='{"error":"forbidden"}';why='金鑰是真的，知道你是誰，但這把金鑰沒有管理權限。401 是「你是誰」，403 是「你不能做這件事」。';}
   else if(none&&v.m!=='POST'){code='404 Not Found';body='{"error":"user_not_found"}';why='路徑格式沒錯，但編號 999 的使用者不存在。';}
   else if((list&&v.m==='DELETE')||(!list&&v.m==='POST')){code='405 Method Not Allowed';body='{"error":"method_not_allowed"}';why=list?'/users 是整份清單，這個 API 不允許一次刪掉全部。':'新增要送到清單 /users。路徑存在，只是不接受這個方法。';}
   else if(v.m==='GET'){ok=true;code='200 OK';body=list?'[{"id":42,"name":"Amy"},{"id":43,"name":"Ken"}]':'{"id":42,"name":"Amy"}';why='讀取成功，內容是 JSON。';}
   else if(v.m==='POST'){ok=true;code='201 Created';body='{"id":44,"name":"Bob"}';why='新增成功。201 表示東西建好了，並回傳新資料的編號。';}
   else{ok=true;code='204 No Content';body='';why='刪除成功。204 表示做完了，沒有內容要回。';}
+  const leak=open&&ok&&(!v.key||v.path==='/admin/users');if(leak&&v.m!=='GET')why+='這個請求沒有帶金鑰，API 沒有檢查就執行了。任何人都可以新增或刪除資料。';
   return [{p:[['c','a',req+(v.key?' ＋ 金鑰':''),v.key?'':'bad']],x:'送出請求：方法是 '+v.m+'，路徑是 '+v.path+(v.key?'，金鑰放在標頭。':'，沒有帶金鑰。'),w:['HTTP 請求',hd]},{at:'a',x:'API 依序檢查：有沒有金鑰、這把金鑰能不能做這件事、路徑和方法對不對、資源在不在。'+why},
-   {p:[['a','c',code,ok?'':'bad']],x:'狀態碼的第一個數字就說明了結果：2 開頭是成功，4 開頭是你送的請求有問題，5 開頭是伺服器自己出錯。',w:['HTTP 回應','HTTP/1.1 '+code+(body?'\nContent-Type: application/json\n\n'+body:'')],scr:[ok?'ok':'bad',code+(body?'\n'+body:'')]}];}},
+   {p:[['a','c',code,ok?'':'bad']],x:'狀態碼的第一個數字就說明了結果：2 開頭是成功，4 開頭是你送的請求有問題，5 開頭是伺服器自己出錯。',w:['HTTP 回應','HTTP/1.1 '+code+(body?'\nContent-Type: application/json\n\n'+body:'')],scr:[leak?'bad':ok?'ok':'bad',code+(body?'\n'+body:'')]}];}},
 
 dns:{nodes:[['c','🧑‍💻','你的電腦',70,190],['r','📒','遞迴 DNS',230,190],['root','🌍','根',400,45],['tld','🗂️','頂級網域',490,125],['auth','🏠','權威 DNS',400,205]],
  ui:[['in','d','要查的名稱','www.example.tw',30],['tog','nx','這個名稱不存在',0],['btn','q','查詢'],['btn','flush','清除快取']],
@@ -1014,19 +1018,19 @@ wifi:{nodes:[['d','💻','筆電',70,170],['ap','📶','無線基地台',215,170
   else S.push({p:[['ad','ra','帳號正常，員工群組']],x:'帳號有效。'},{p:[['ra','ap','通過，放到員工網段'],['ap','x','放行']],x:'驗證通過，還能依身分分配到不同網段。連線紀錄上寫的是「誰」連的，不只是哪台設備。',scr:['ok','連線成功\n紀錄：amy 於此時此地連線']});return S;}},
 
 session:{nodes:[['a','🥷','攻擊者',80,45],['b','🧑‍💻','你的瀏覽器',80,180],['s','⚙️','伺服器',290,180],['st','🗃️','Session 儲存',490,180]],
- ui:[['btn','login','登入'],['btn','page','看會員頁'],['btn','logout','登出'],['br'],['btn','del','刪掉瀏覽器的 Cookie'],['btn','steal','攻擊者偷走 Cookie 來用']],
+ ui:[['sel','how','網站登出時的做法',[['srv','伺服器把編號作廢'],['cli','只清除瀏覽器的 Cookie']]],['btn','login','登入'],['btn','page','看會員頁'],['btn','logout','登出'],['br'],['btn','del','刪掉瀏覽器的 Cookie'],['btn','steal','攻擊者偷走 Cookie 來用']],
  init:()=>({ck:null,live:{},stolen:null}),
- intro:'請依序操作：登入 → 看會員頁 → 攻擊者偷走 Cookie 來用 → 登出 → 攻擊者再試一次。也可以不照順序，例如沒登入就看會員頁，或是刪掉 Cookie 之後再看。',
+ intro:'請依序操作：登入 → 看會員頁 → 攻擊者偷走 Cookie 來用 → 登出 → 攻擊者再試一次。也可以不照順序，例如沒登入就看會員頁，或是刪掉 Cookie 之後再看。再把登出的做法換成「只清除瀏覽器的 Cookie」，重做一次。',
  run(a,v,s){const n=()=>Object.keys(s.live).length,bst=()=>n()?'有效編號 '+n()+' 個':null;
   if(a==='login'){const sid=rnd(6);s.ck=sid;s.live[sid]=1;return [{p:[['b','s','帳號 ＋ 密碼','lock']],x:'你送出帳號密碼。'},{p:[['s','st',sid+' = Amy']],x:'驗證通過，伺服器產生一個隨機的 Session 編號，記下「這個編號是 Amy」。',bd:{st:bst()}},{p:[['s','b','Set-Cookie: sid='+sid,'lock']],x:'伺服器把編號放進 Cookie 交給瀏覽器保管。之後瀏覽器每次請求都會自動帶上。',bd:{b:'Cookie: sid='+sid},w:['HTTP 回應','HTTP/1.1 200 OK\nSet-Cookie: sid='+sid+'; HttpOnly; Secure; SameSite=Lax'],scr:['ok','登入成功\n拿到 Cookie：sid='+sid]}];}
   if(a==='page'){if(!s.ck)return [{p:[['b','s','GET /member（沒有 Cookie）']],x:'你的瀏覽器手上沒有 Cookie，請求裡什麼身分資料都沒有。'},{p:[['s','b','302 請先登入']],x:'伺服器不知道你是誰，把你導到登入頁。HTTP 本身不保存狀態，請求裡沒有編號，伺服器就無法識別使用者。',scr:['','被導到登入頁\n伺服器不認得你']}];
    const ok=s.live[s.ck];return [{p:[['b','s','Cookie: sid='+s.ck,'lock']],x:'瀏覽器自動帶上 Cookie。不需要任何操作。',w:['HTTP 請求','GET /member HTTP/1.1\nHost: shop.example\nCookie: sid='+s.ck]},{p:[['s','st',s.ck+' 是誰？']],x:'伺服器拿編號去查。'},ok?{p:[['st','s','是 Amy']],x:'查到了。'}:{p:[['st','s','查無此編號','bad']],x:'這個編號已經不存在了。'},ok?{p:[['s','b','200 會員頁','lock']],x:'伺服器回傳 Amy 的會員頁。',scr:['ok','會員頁：Amy 您好']}:{p:[['s','b','302 請先登入']],x:'導回登入頁。',scr:['','被導到登入頁']}];}
-  if(a==='logout'){if(!s.ck)return [{at:'b',x:'你現在沒有登入。',scr:['','目前沒有登入']}];const sid=s.ck;delete s.live[sid];s.ck=null;return [{p:[['b','s','登出','lock']],x:'你按下登出。'},{p:[['s','st','刪除 '+sid]],x:'伺服器把這個編號的紀錄刪掉。之後帶著這個編號的請求都不會被接受。',bd:{st:bst()}},{p:[['s','b','清除 Cookie']],x:'同時請瀏覽器把 Cookie 丟掉。',bd:{b:null},scr:['ok','已登出\n伺服器端的編號也作廢了']}];}
+  if(a==='logout'){if(!s.ck)return [{at:'b',x:'你現在沒有登入。',scr:['','目前沒有登入']}];const sid=s.ck;s.stolen=s.stolen||sid;if(v.how==='cli'){s.ck=null;return [{p:[['b','s','登出','lock']],x:'你按下登出。'},{p:[['s','b','清除 Cookie']],x:'網站只請瀏覽器把 Cookie 丟掉，伺服器端的編號沒有刪除。畫面上顯示已登出，和另一種做法看起來相同。',bd:{b:null},scr:['','已登出\n伺服器端的編號仍然有效']}];}delete s.live[sid];s.ck=null;return [{p:[['b','s','登出','lock']],x:'你按下登出。'},{p:[['s','st','刪除 '+sid]],x:'伺服器把這個編號的紀錄刪掉。之後帶著這個編號的請求都不會被接受。',bd:{st:bst()}},{p:[['s','b','清除 Cookie']],x:'同時請瀏覽器把 Cookie 丟掉。',bd:{b:null},scr:['ok','已登出\n伺服器端的編號也作廢了']}];}
   if(a==='del'){if(!s.ck)return [{at:'b',x:'瀏覽器裡本來就沒有 Cookie。',scr:['','沒有 Cookie 可刪']}];s.ck=null;return [{at:'b',x:'你清除了瀏覽器的 Cookie。伺服器端的紀錄還在，它不知道你已經刪掉編號。伺服器不再認得你的瀏覽器；但那個編號如果已經被別人取得，仍然有效。清除 Cookie 只刪除瀏覽器這一端，登出則會讓伺服器端的編號失效。',bd:{b:null},scr:['','Cookie 已刪除\n伺服器端的編號還是有效的']}];}
   if(s.ck)s.stolen=s.ck;if(!s.stolen)return [{at:'a',x:'你還沒登入過，沒有 Cookie 可以偷。先按登入。',scr:['','還沒有東西可偷，先登入']}];
   const sid=s.stolen,ok=s.live[sid];return [{at:'a',x:'攻擊者透過惡意程式或網站的漏洞，拿到了你的 Cookie 內容。他不知道你的密碼，登入時也用不到密碼。',bd:{a:'偷到 sid='+sid}},{p:[['a','s','Cookie: sid='+sid,'bad']],x:'他從自己的電腦送出請求，帶上偷來的編號。'},{p:[['s','st',sid+' 是誰？']],x:'伺服器照常去查。它只認編號，分不出請求是從哪台電腦來的。'},
    ok?{p:[['st','s','是 Amy']],x:'編號有效。'}:{p:[['st','s','查無此編號','bad']],x:'你已經登出，這個編號作廢了。'},
-   ok?{p:[['s','a','200 會員頁','bad']],x:'攻擊者以你的身分進去了，沒有輸入密碼，也沒有經過多因素驗證。現在按「登出」，再讓他試一次。',scr:['bad','攻擊者看到了你的會員頁\n沒有用到密碼']}:{p:[['s','a','302 請先登入']],x:'攻擊者無法登入。登出會讓編號在伺服器端失效，所以使用後登出有實際的作用，在共用電腦上更需要。',scr:['ok','偷來的 Cookie 已經沒用了\n登出讓編號作廢']}];}},
+   ok?{p:[['s','a','200 會員頁','bad']],x:s.ck?'攻擊者以你的身分進去了，沒有輸入密碼，也沒有經過多因素驗證。現在按「登出」，再讓他試一次。':'你已經登出，但這個網站登出時沒有作廢伺服器端的編號。偷來的編號仍然有效，直到伺服器自行清除為止。',scr:['bad','攻擊者看到了你的會員頁\n'+(s.ck?'沒有用到密碼':'你登出之後仍然有效')]}:{p:[['s','a','302 請先登入']],x:'攻擊者無法登入。登出會讓編號在伺服器端失效，所以使用後登出有實際的作用，在共用電腦上更需要。',scr:['ok','偷來的 Cookie 已經沒用了\n登出讓編號作廢']}];}},
 
 front:{nodes:[['u','🧑‍🤝‍🧑','使用者',70,125],['lb','⚖️','負載平衡器',260,125],['a','🖥️','主機 A',470,50],['b','🖥️','主機 B',470,200]],
  ui:[['tog','da','主機 A 當機',0],['tog','db','主機 B 當機',0],['btn','req','送一個請求']],
@@ -2236,13 +2240,13 @@ T.push(
  what:'雲端硬碟會讓每台裝置上的檔案和雲端保持一致。某一台裝置新增、修改或刪除檔案，其他裝置都會跟著變動。同步保持的是「目前的狀態一致」，所以刪除和錯誤的修改也會同步出去。',scenes:[],
  tips:['同步不能取代備份。需要找回舊內容時，使用雲端硬碟的版本紀錄或資源回收筒，兩者都有保留期限。','兩台裝置在離線時修改了同一個檔案，重新連線後會產生「衝突的副本」，需要人工比對。','共用電腦上登入雲端硬碟後，使用完畢要登出，否則檔案會留在那台電腦上。'],
  play:{nodes:[['p','💻','你的電腦',80,125],['c','☁️','雲端',280,125],['m','📱','你的手機',480,125]],
-  ui:[['sel','k','動作',[['edit','在電腦上修改文件'],['del','在手機上刪除一個資料夾'],['both','電腦和手機離線時各自修改了同一份文件'],['ransom','電腦上的檔案被勒索軟體加密']]],['btn','go','執行']],
-  intro:'選擇一個動作，查看它如何同步到其他裝置。',
+  ui:[['sel','k','動作',[['edit','在電腦上修改文件'],['del','在手機上刪除一個資料夾'],['both','電腦和手機離線時各自修改了同一份文件'],['ransom','電腦上的檔案被勒索軟體加密']]],['tog','ver','雲端有版本紀錄和資源回收筒',1],['btn','go','執行']],
+  intro:'選擇一個動作，查看它如何同步到其他裝置。再關閉「雲端有版本紀錄和資源回收筒」，比較刪除和被加密時的結果。',
   run(a,v){const k=v.k;
-   if(k==='edit')return [{at:'p',x:'你在電腦上修改文件並存檔。同步程式偵測到檔案有變動。'},{p:[['p','c','上傳變動的部分']],x:'同步程式把變動上傳到雲端。'},{p:[['c','m','通知並下載']],x:'雲端通知其他裝置，手機下載新的內容。',scr:['ok','手機上看到的是修改後的版本\n雲端保留了修改前的版本']}];
-   if(k==='del')return [{at:'m',x:'你在手機上刪除了一個資料夾。'},{p:[['m','c','刪除']],x:'刪除的動作同步到雲端。'},{p:[['c','p','刪除']],x:'電腦上的同一個資料夾也被刪除。同步會把刪除一併傳到所有裝置。',scr:['','所有裝置上的資料夾都被刪除\n可以在期限內從雲端的資源回收筒還原']}];
+   if(k==='edit')return [{at:'p',x:'你在電腦上修改文件並存檔。同步程式偵測到檔案有變動。'},{p:[['p','c','上傳變動的部分']],x:'同步程式把變動上傳到雲端。'},{p:[['c','m','通知並下載']],x:'雲端通知其他裝置，手機下載新的內容。',scr:['ok','手機上看到的是修改後的版本\n'+(v.ver?'雲端保留了修改前的版本':'修改前的版本沒有保留')]}];
+   if(k==='del')return [{at:'m',x:'你在手機上刪除了一個資料夾。'},{p:[['m','c','刪除']],x:'刪除的動作同步到雲端。'},{p:[['c','p','刪除']],x:'電腦上的同一個資料夾也被刪除。同步會把刪除一併傳到所有裝置。',scr:v.ver?['','所有裝置上的資料夾都被刪除\n可以在期限內從雲端的資源回收筒還原']:['bad','所有裝置上的資料夾都被刪除\n沒有資源回收筒，無法還原']}];
    if(k==='both')return [{at:'p',x:'電腦和手機都沒有連線時，你在兩邊各改了同一份文件。'},{p:[['p','c','電腦的版本'],['m','c','手機的版本']],x:'連線後，兩個版本都上傳到雲端。'},{at:'c',x:'雲端無法判斷哪一個版本正確，也無法自動合併。它保留兩份，其中一份的檔名加上「衝突的副本」。',scr:['','出現兩份檔案\n需要自己比對並合併內容']}];
-   return [{at:'p',x:'勒索軟體把電腦上同步資料夾裡的檔案全部加密。對同步程式來說，這些是「被修改的檔案」。'},{p:[['p','c','加密後的檔案','bad']],x:'加密後的檔案被上傳到雲端，覆蓋原本的內容。'},{p:[['c','m','加密後的檔案','bad']],x:'手機上的檔案也變成加密後的版本。',scr:['bad','所有裝置上的檔案都被加密\n要靠雲端的版本紀錄還原，而且要在保留期限內']}];}}},
+   return [{at:'p',x:'勒索軟體把電腦上同步資料夾裡的檔案全部加密。對同步程式來說，這些是「被修改的檔案」。'},{p:[['p','c','加密後的檔案','bad']],x:'加密後的檔案被上傳到雲端，覆蓋原本的內容。'},{p:[['c','m','加密後的檔案','bad']],x:'手機上的檔案也變成加密後的版本。',scr:v.ver?['','所有裝置上的檔案都被加密\n可以從雲端的版本紀錄還原，要在保留期限內']:['bad','所有裝置上的檔案都被加密\n沒有版本紀錄，也沒有其他備份，無法還原']}];}}},
 
 {id:'qr',cat:'sec',ic:'🔳',t:'QR Code',s:'圖案裡存的內容，以及掃描前後要確認的事',
  what:'QR Code 是把一段文字轉成黑白方格的圖案，最常見的內容是一個網址。手機的相機讀取圖案後還原成文字，再依內容開啟網頁或執行其他動作。從圖案的外觀無法看出內容，所以掃描後要先確認顯示的網址。',scenes:[],
