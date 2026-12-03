@@ -155,6 +155,10 @@ button.ls:hover{border-color:var(--accent)}.ls:focus-visible{outline:3px solid v
 .ls u{margin-left:auto;text-decoration:none;color:var(--ok);font-weight:700}.ls.todo{opacity:.55;border-style:dashed}
 .lnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}.lnav .sp2{flex:1}
 .can{border-left:5px solid var(--accent);background:#f6f1ff;border-radius:10px;padding:10px 14px}.can b{display:block;font-size:13px;color:var(--accent)}
+.easy{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}.easy>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;min-width:0}
+.easy>div:last-child{grid-column:1/-1}.easy b{display:block;font-size:12.5px;color:var(--accent);margin-bottom:3px;letter-spacing:.04em}
+.easy dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}.easy dt{font-weight:700}.easy dd{margin:0;color:var(--muted)}
+@media (max-width:640px){.easy{grid-template-columns:1fr}.easy dl{grid-template-columns:1fr;gap:0}.easy dd{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){.nd.pulse rect{animation:none}}
 </style>
 </head>
@@ -164,18 +168,18 @@ button.ls:hover{border-color:var(--accent)}.ls:focus-visible{outline:3px solid v
  <div id="home">
   <div style="display:flex;flex-direction:column;gap:12px">
    <h1>資訊補習班</h1>
-   <p class="lead">給想弄懂資訊名詞和技術的人，不需要資訊背景，也不用考試。第一次來請從「課程」開始。</p>
+   <p class="lead">資訊技術與名詞的基礎課程，不需要資訊背景。初次使用請從「課程」開始。</p>
   </div>
   <div class="hub">
-   <button class="hb" data-go="course"><span class="hi" aria-hidden="true">🎓</span><b>課程</b><span>從入門開始，一課一課由淺入深：電腦、網路、網站、資料、資安、維運、開發、AI。</span><em>從這裡開始</em></button>
-   <button class="hb" data-go="topics"><span class="hi" aria-hidden="true">🧪</span><b>技術主題</b><span>已經有概念的人，直接找想看的主題。每個都可以自己動手操作。</span><em id="hnT"></em></button>
-   <button class="hb" data-go="terms"><span class="hi" aria-hidden="true">📖</span><b>名詞查詢</b><span>聽到不懂的詞就來查：一句白話，加上實際會聽到的說法。</span><em id="hnG"></em></button>
+   <button class="hb" data-go="course"><span class="hi" aria-hidden="true">🎓</span><b>課程</b><span>九個階段，依序學習：電腦、網路、網站、資料、資安、維運、開發、AI。</span><em>建議由此開始</em></button>
+   <button class="hb" data-go="topics"><span class="hi" aria-hidden="true">🧪</span><b>技術主題</b><span>依分類瀏覽全部主題，每個主題都有實作。</span><em id="hnT"></em></button>
+   <button class="hb" data-go="terms"><span class="hi" aria-hidden="true">📖</span><b>名詞查詢</b><span>查詢常見的資訊名詞：中英對照、解釋和例句。</span><em id="hnG"></em></button>
   </div>
  </div>
  <div id="vt" hidden style="display:flex;flex-direction:column;gap:12px">
   <div class="top"><button class="btn" data-go="">← 補習班首頁</button><h1 style="font-size:26px">技術主題</h1></div>
   <input class="q" id="q" type="search" placeholder="找主題，例如 憑證、FTP、API" aria-label="搜尋主題">
-  <div class="legend">對照表的標記：<span class="st use">建議使用</span><span class="st ok">可用，有條件</span><span class="st old">逐步淘汰</span><span class="st no">不要再用</span></div>
+  <div class="legend">標記說明：<span class="st use">建議使用</span><span class="st ok">可用，有條件</span><span class="st old">逐步淘汰</span><span class="st no">不要再用</span></div>
   <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
  </div>
  <div id="vg" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -202,7 +206,7 @@ const CATS=[['hw','硬體與作業系統'],['net','網路'],['web','網站是怎
 let T=[
 {id:'fe-be',cat:'web',ic:'🖥️',t:'前端怎麼跟後端溝通',s:'前端、API、後端、資料庫，可以自己動手操作',
  what:'四個角色：前端是在你瀏覽器裡跑的畫面；API 是後端對外開的窗口；後端程式負責檢查和處理；資料庫負責保存資料。前端只能透過 API 跟後端說話，碰不到資料庫。',
- scenes:[{n:'自己動手試',lab:'play'},{n:'一步一步看：查詢',lab:'q'},{n:'一步一步看：點連結',lab:'l'}],
+ scenes:[{n:'實作',lab:'play'},{n:'圖解：查詢',lab:'q'},{n:'圖解：點連結',lab:'l'}],
  tips:['前端的檢查是為了好用（馬上提醒你格式錯了），後端的檢查才是為了安全。兩邊都要做。','API 像餐廳的菜單和點餐窗口：客人（前端）只能點菜單上有的，進不了廚房（後端程式），更碰不到倉庫（資料庫）。手機 App 和網頁通常共用同一套 API。','「全端」是指前端、後端都會寫的人。','密碼、金鑰這類東西不能放在前端程式裡，因為任何人按 F12 都看得到。']},
 
 {id:'url',cat:'web',ic:'🔎',t:'輸入網址按下 Enter 之後',s:'DNS、連線、加密、請求，一路走一遍',
@@ -1851,8 +1855,46 @@ const CAN={website:'網站「掛了」是什麼東西出問題？404 又是什�
  'fe-be':'為什麼權限檢查一定要在後端做，不能只靠前端？',db:'為什麼輸入框裡打幾個符號，就可能讓資料庫吐出所有資料？',api:'401、403、404 各代表什麼？',session:'為什麼偷走 Cookie 就能登入，不需要密碼？登出為什麼重要？',auth:'簡訊驗證碼為什麼擋不住釣魚網站？Passkey 為什麼可以？',
  'http-https':'網址列的鎖頭保證了什麼？不保證什麼？',cert:'瀏覽器跳出憑證警告，最常見的是哪三種原因？',front:'一台主機壞了，為什麼使用者可以沒有感覺？',appweb:'為什麼在 App 下的訂單，用網站登入也看得到？',lifecycle:'做一個系統有哪六個階段？AI 主要加快了哪一個？',
  xss:'為什麼只是打開留言板，登入狀態就可能被偷走？',csrf:'你沒有按轉帳，銀行為什麼會以為是你按的？',realtime:'聊天訊息為什麼可以馬上出現，不用重新整理？','http-ver':'HTTP/3 解決了 HTTP/2 的什麼問題？',browser:'為什麼以前的系統「只能用 IE 開」？','bits':'一個中文字存起來佔幾個位元組？照片為什麼比文字大那麼多？','parts':'記憶體和硬碟差在哪？為什麼沒存檔的東西停電會不見？','os':'為什麼一個程式當掉，其他程式不受影響？','files':'「發票.pdf.exe」點兩下會發生什麼事？','software':'為什麼平常不該用管理員身分使用電腦？','boot':'開機卡在黑底白字和卡在藍色畫面，問題各在哪一關？','slow':'電腦慢的時候，先看哪三個數字？','perm':'為什麼權限要設給群組，不要設給個人？','print':'印出一堆亂碼，最可能是哪裡出問題？','raid':'RAID 為什麼不能當成備份？','net':'ping 得到閘道但上不了網，問題在哪一段？','internet':'連國外網站的資料主要是走什麼出去的？','dns':'為什麼同一個名稱查第二次比較快？','dhcp':'電腦的 IP 是 169.254 開頭，代表什麼？','wifi':'共用一組 Wi-Fi 密碼，最大的麻煩是什麼？','tcpudp':'視訊通話為什麼寧可掉畫面也不重傳？','speed':'100M 的網路，為什麼下載速度大約是每秒 12MB？','subnet':'192.168.1.10 和 192.168.1.200 一定在同一個網段嗎？','vlan':'切了 VLAN，訪客的電腦為什麼就碰不到內部主機？','fw':'傳統防火牆為什麼擋不住從 443 進來的攻擊？','vpn':'VPN 的帳號被盜，為什麼比一般帳號被盜嚴重？','mail':'為什麼任何人都可以把寄件人寫成別人的名字？','dbdesign':'沒有索引的時候，資料庫是怎麼找資料的？','json':'CSV 的內容裡有逗號會發生什麼事？','charset':'亂碼的檔案，資料壞掉了嗎？','upload':'網站收到使用者上傳的檔案後，要做哪些檢查？','backup':'為什麼備份不能和正式系統用同一組管理帳號？','pii':'把名單上的姓名遮掉，為什麼還可能是個資？','habits':'為什麼每個網站都要用不同的密碼？','brute':'讓密碼難猜，長度和符號哪個比較重要？','phish':'判斷一封信可不可疑，最該看哪三個地方？','malware':'木馬和蠕蟲進來的方式差在哪？','incident':'懷疑電腦中毒，第一個動作是什麼？為什麼不要自己掃毒？','crypto':'加密、雜湊、編碼，哪一個完全沒有保護作用？','patch':'系統「停止支援」之後繼續用，風險在哪？','remote':'遠端桌面為什麼不該直接對網際網路開放？','ransom':'勒索軟體從進來到加密，中間有哪些機會可以擋下？','itdept':'報修時講清楚哪三件事，處理會最快？','ad':'「確認你是誰」和「你能做什麼」為什麼是兩回事？','vm':'虛擬機和容器差在哪？','cloudresp':'雲端的資料外洩，最常見的原因是什麼？','mon':'告警太多和沒有告警，為什麼結果一樣？','log':'為什麼日誌要即時送到另一台主機？','change':'動手改系統之前，要先講清楚哪四件事？','ha':'兩台主機放在同一個機房，擋得住什麼、擋不住什麼？','code':'同樣是打錯名稱，為什麼有的語言執行前就發現、有的要執行到才發現？','packages':'你沒有改任何程式，惡意程式為什麼會跟著系統上線？','git':'「我明明改好了」但同事沒看到，最可能是少了哪一步？','env':'為什麼不能拿真實的個資當測試資料？','training':'模型為什麼不知道最近發生的事？','llm':'AI 的「幻覺」是怎麼來的？','ailimits':'哪一類的事交給 AI 最可靠？哪一類一定要查證？','agent':'AI 代理和一般的聊天 AI，差在哪兩樣東西？','inject':'為什麼 AI 讀了一個網頁就可能被牽著走？'};
+// 先講白話：每一課開頭的生活比喻、為什麼要知道、這一課的新名詞
+const EASY={
+net:{a:'一個網段像一棟大樓。同一棟的住戶走樓梯就能互相送東西；要送到別棟，就交給一樓的管理員轉送。IP 位址是每一戶的門牌。',w:'「上不了網」的時候，分得出問題是在自己這一棟，還是在外面的路上。',k:[['IP 位址','每台設備在網路上的門牌號碼。'],['交換器','把同一個網段的設備接在一起的設備。'],['閘道','這個網段通往外面的出口。'],['NAT','很多台設備共用一個對外位址上網的做法。']]},
+subnet:{a:'地址分成「哪一條路」和「幾號」。同一條路的鄰居直接走過去就好；不同路的，要先走到路口再轉過去。子網路遮罩決定地址從哪裡切成這兩段。',w:'兩台電腦明明接在一起卻連不到，常常就是有一台的遮罩設錯。',k:[['網段','IP 位址裡「哪一條路」的那一段。'],['子網路遮罩','決定 IP 從哪裡切開的設定。'],['/24','最常見的切法：前三組數字是網段。']]},
+dns:{a:'手機的通訊錄：你只記得名字，它幫你查出號碼。DNS 就是整個網路共用的通訊錄。',w:'很多「網站打不開」其實不是網站壞了，而是查不到它的號碼。',k:[['網域名稱','給人看的網站名字，例如 example.com。'],['DNS','把名字換成 IP 位址的服務。'],['快取','查過的答案先記著，下次不用再問。']]},
+dhcp:{a:'進停車場時機器自動發的停車卡：分給你一個車位號碼，你離開後收回，再發給下一台車。',w:'「連上 Wi-Fi 卻不能上網」很常是沒拿到位址。',k:[['DHCP','自動發 IP 位址給設備的服務。'],['租約','這個位址借給你用多久。'],['169.254','電腦沒要到位址時，自己暫時填的號碼。']]},
+wifi:{a:'共用密碼像整棟樓共用同一把大門鑰匙，搬走的人手上還留著。企業版像每人一張門禁卡，可以單獨停用某一張。',w:'知道為什麼公司的 Wi-Fi 要用自己的帳號登入，而不是貼在牆上的密碼。',k:[['共用密碼','所有人用同一組密碼連線。'],['企業版（802.1X）','每個人用自己的帳號連線。'],['RADIUS','替無線基地台驗證帳號的伺服器。']]},
+tcpudp:{a:'TCP 像掛號信：對方要簽收，沒收到就重寄。UDP 像用擴音器喊話：講了就算，沒聽到也不會重講。連接埠則像同一棟大樓裡的幾號窗口。',w:'聽得懂「請開 443 的連接埠」是在說什麼。',k:[['封包','資料在網路上被切成的一小段。'],['TCP','保證送到、順序正確的傳送方式。'],['UDP','不保證送到但比較快的傳送方式。'],['連接埠','同一台電腦上區分不同服務的編號。']]},
+vlan:{a:'同一棟樓用隔間牆隔成幾家公司。大家共用電梯和大門，但彼此的辦公室進不去，要過去得先經過櫃台登記。',w:'知道為什麼訪客 Wi-Fi 上得了網，卻連不到公司內部的系統。',k:[['VLAN','在同一批設備上切出來、互相隔開的網路。'],['廣播','一次送給同一個網路裡所有設備的訊息。']]},
+fw:{a:'大樓的警衛。最早只看訪客要去幾樓；後來的會請你打開包包，看裡面裝了什麼。',w:'聽得懂「防火牆沒開」「被 WAF 擋掉」是什麼情況。',k:[['規則','一條一條的「誰可以連到哪裡」。'],['預設拒絕','沒有明確允許的，一律不放行。'],['WAF','會檢查網站請求內容的防火牆。']]},
+vpn:{a:'在公共道路上搭一條只有你能走的密閉隧道，直接通到公司裡面。路上的人只看得到隧道，看不到裡面。',w:'知道在家工作時「先連 VPN」到底做了什麼。',k:[['VPN','在公用網路上建立的加密通道。'],['VPN 閘道','隧道在公司那一端的入口。'],['第二因素','密碼以外的另一種身分證明。']]},
+mail:{a:'寄實體信：你把信投進郵筒，郵局查地址後送到對方的信箱，對方再去開信箱拿。信封上的寄件人是自己寫的，愛寫誰就寫誰。',w:'知道為什麼會收到「看起來是銀行寄的」假信。',k:[['SMTP','寄信用的協定。'],['MX','一個網域的信要送到哪台主機的紀錄。'],['SPF、DKIM、DMARC','用來確認寄件人沒有被冒名的三項設定。']]},
+url:{a:'打電話訂餐廳：先查電話號碼，撥通，確認接電話的真的是那家店，說出你要什麼，對方回答。開一個網頁就是這五步。',w:'網站打不開時，可以一步一步問：是查不到、連不上，還是對方回了錯誤？',k:[['DNS 查詢','用名字查出 IP 位址。'],['建立連線','雙方確認彼此都收得到。'],['加密交握','確認對方身分並約好加密方式。'],['請求和回應','你要什麼、對方給什麼。']]},
+'fe-be':{a:'一家餐廳：前端是外場和菜單，API 是點餐窗口，後端是廚房，資料庫是倉庫。客人只能透過窗口點菜，進不了廚房，更碰不到倉庫。',w:'分得清楚一個功能壞掉時，問題出在畫面、處理，還是資料。',k:[['前端','在你瀏覽器裡執行的畫面。'],['後端','在伺服器上執行的程式。'],['API','前端向後端要東西的窗口。'],['資料庫','保存資料的地方。']]},
+db:{a:'一本很多人同時在用的超大帳本，旁邊有一位管理員：確保兩個人不會同時改同一格，帳本掉在地上也不會散掉。',w:'知道「資料存在資料庫」是什麼意思，以及它為什麼不是一個 Excel 檔。',k:[['資料表','資料庫裡的一張表格。'],['SQL','向資料庫查詢和修改資料的語言。'],['交易','幾個動作綁在一起，全部成功才算數。'],['SQL 注入','把指令塞進輸入欄位，騙資料庫執行。']]},
+api:{a:'政府機關的單一窗口：要辦什麼、要帶什麼文件，都有明文規定。照格式送件，就拿到結果，或是一張寫明原因的退件單。',w:'聽得懂「他們有開 API 嗎」「回 403」是在說什麼。',k:[['請求','你送出去的要求。'],['方法','要做的動作：GET 是讀取，POST 是新增。'],['狀態碼','三位數的結果代號。'],['金鑰','證明你是誰的一串字。']]},
+session:{a:'遊樂園的手環：買票時驗一次身分，之後每一項設施只看手環。手環被別人拿走，他一樣進得去。',w:'知道「登入狀態」是什麼，以及為什麼用完要登出。',k:[['Cookie','網站請瀏覽器代為保管的一小段資料。'],['Session','伺服器對一位已登入使用者的紀錄。'],['Token','一張有期限、可以驗證的通行證。']]},
+auth:{a:'進一棟大樓：只報名字最容易被冒充；再加一張拿在手上的門禁卡就難得多；而 Passkey 像一張只認這一棟的卡，拿到長得一樣的假大樓刷不出任何東西。',w:'知道為什麼開了簡訊驗證碼還是可能被盜，以及哪一種方式最不怕釣魚。',k:[['身分驗證','確認你是你。'],['第二因素','密碼之外的另一種證明。'],['釣魚網站','長得和真的一模一樣的假網站。'],['Passkey','存在你裝置上、只認真網站的金鑰。']]},
+'http-https':{a:'HTTP 像寄明信片，經手的每個人都看得到內容。HTTPS 像把信裝進上鎖的箱子，只有收件人有鑰匙。',w:'知道網址列那個鎖頭保證了什麼，又不保證什麼。',k:[['HTTP','瀏覽器和網站對話的規則。'],['HTTPS','加密過的 HTTP。'],['明文','沒有加密、誰都看得懂的內容。']]},
+cert:{a:'店家牆上的營業登記證：由主管機關核發，你看到才相信這家店是真的。證件有期限，過期就不被承認。',w:'瀏覽器跳出「你的連線不是私人連線」時，知道它在警告什麼。',k:[['憑證','網站的身分證明。'],['憑證機構（CA）','負責查核並簽發憑證的機構。'],['有效期限','憑證只在這段時間內被承認。'],['自簽憑證','自己發給自己的憑證，沒有人背書。']]},
+front:{a:'大賣場的多個結帳櫃台，加上一位把客人引導到空櫃台的服務員，這是負載平衡。CDN 則像各地的分店倉庫，不用每次都從總倉出貨。',w:'知道大網站為什麼壞掉一台主機，你也不會有感覺。',k:[['負載平衡','把請求分給多台主機。'],['健康檢查','定期確認每台主機還活著。'],['CDN','散布各地、存著網站檔案副本的主機。']]},
+realtime:{a:'輪詢像每五分鐘打一次電話問「好了沒」。WebSocket 像電話一直不掛斷，對方好了直接告訴你。',w:'知道聊天訊息為什麼不用重新整理就會跳出來。',k:[['輪詢','固定每隔一段時間去問一次。'],['WebSocket','一條一直開著的雙向連線。']]},
+'http-ver':{a:'超商結帳：第一代是每買一樣東西就重新排一次隊；第二代排一次隊，但店員一次只結一樣；第三代可以整籃一起放上去；最新的一代，就算有一樣商品刷不過，其他的也不用等。',w:'這一課比較深，知道「新版比較快、而且是自動選用的」就夠了。',k:[['連線','瀏覽器和主機之間開的一條通道。'],['多工','一條連線同時處理很多個請求。'],['QUIC','HTTP/3 底下使用的新傳輸方式。']]},
+browser:{a:'以前的網頁像一位可以直接走進你家翻東西的訪客。現在的瀏覽器把訪客留在會客室，他要用什麼，都得先問過你。',w:'知道為什麼有些老系統「只能用 IE 開」，以及這為什麼是個問題。',k:[['外掛','加裝在瀏覽器上、權限很大的小程式。'],['沙箱','把網頁關在裡面的隔離環境。'],['權限詢問','網頁要用攝影機等功能時跳出的確認。']]},
+upload:{a:'寄東西給別人：FTP 像沒有封口的信封，經手的人都能看；SFTP 像保全的運鈔車。另一方面，收件的人也要檢查包裹裡是不是他以為的東西。',w:'知道哪些傳檔方式該換掉，以及網站為什麼會限制你上傳的檔案類型。',k:[['FTP','很老的傳檔方式，沒有加密。'],['SFTP','加密的傳檔方式。'],['允許清單','只接受名單上的種類，其他一律拒絕。']]},
+backup:{a:'把重要文件影印一份放在別的地方。放在同一個抽屜沒有用，火災時會一起燒掉。',w:'知道「有備份」不等於「救得回來」。',k:[['備份','在別的地方另外留一份。'],['還原','把備份放回去。'],['離線備份','平常碰不到、改不了的那一份。']]},
+charset:{a:'同一組號碼，查台灣的電話簿和查日本的電話簿，會找到完全不同的人。亂碼就是拿錯了電話簿。',w:'打開檔案看到亂碼時，知道資料沒有壞，只是讀法錯了。',k:[['編碼','「哪個數字代表哪個字」的對照表。'],['UTF-8','現在通用的編碼，各國文字都在裡面。'],['Big5','台灣早年使用的中文編碼。']]},
+crypto:{a:'加密是上鎖，有鑰匙就打得開。雜湊是按指紋，比對得出是不是同一個人，但從指紋變不回那個人。編碼只是換一種文字寫，誰都能翻回來。',w:'聽到「資料有加密」時，知道要追問是哪一種。',k:[['加密','鎖起來，有金鑰才能解開。'],['雜湊','算出一段回不去的指紋。'],['編碼','換一種寫法，沒有保護作用。'],['鹽','存密碼前另外加進去的隨機內容。']]},
+remote:{a:'把辦公室的門直接開在大馬路上，任何路過的人都可以去轉門把。比較好的做法是先經過大樓大廳的警衛和門禁，才到得了那扇門。',w:'知道為什麼從外面連回公司要多那幾道手續。',k:[['遠端桌面','從別的地方操作另一台電腦的畫面。'],['跳板機','進入內部系統前必經的那一台。'],['VPN','連回公司內部網路的加密通道。']]},
+patch:{a:'某一款門鎖被發現有瑕疵，廠商寄來新的鎖芯。公告一出來，小偷也知道哪種鎖有問題，還沒換的人最危險。',w:'知道為什麼「稍後再更新」是在冒險。',k:[['弱點','軟體裡可以被利用的缺陷。'],['修補','廠商提供的修正。'],['停止支援','廠商不再提供修補。']]},
+ransom:{a:'小偷不是撞破門就得手。他先混進大樓、複製鑰匙、摸清楚保險箱在哪一間，最後才動手。每一關都有機會被發現。',w:'知道防護為什麼要有很多層，而不是只買一套防毒。',k:[['勒索軟體','把檔案加密後要錢的惡意程式。'],['橫向移動','從第一台電腦往其他電腦擴散。'],['雙重勒索','除了加密，還威脅公開偷走的資料。']]},
+ad:{a:'公司的人事室加上門禁系統：報到時建一次檔，之後所有的門都認同一張員工證；離職時停掉這張卡，所有的門同時失效。',w:'知道為什麼在公司用同一組帳號，可以登入任何一台電腦。',k:[['網域','集中管理帳號和電腦的範圍。'],['網域控制站','負責驗證帳號的主機。'],['群組','一群有相同權限的帳號。']]},
+vm:{a:'實體主機是一戶一棟的透天厝。虛擬機是把一棟樓隔成好幾戶，各有自己的門鎖和廚房。容器像共用廚房的套房，更省空間。雲端則是連樓都不用蓋，直接用租的。',w:'聽得懂「開一台 VM」「跑在容器裡」「放雲端」各是什麼意思。',k:[['虛擬機','用軟體模擬出來的電腦。'],['容器','把程式和它需要的環境打包在一起。'],['映像檔','打包好、隨時可以拿來執行的那一包。']]},
+git:{a:'一本會自動記下每一次修改的筆記本：誰改的、改了哪裡、為什麼，而且隨時可以翻回任何一頁。',w:'知道工程師說的「推上去了」「開個分支」是在做什麼。',k:[['提交','把一次修改存成一個版本。'],['推送','把你的版本傳到大家共用的地方。'],['分支','另外開一條線來改，不影響主線。']]},
+log:{a:'大樓的監視器和訪客登記簿。平常沒有人看，出事時就靠它還原經過。但錄影帶如果放在歹徒拿得到的地方，會被一起帶走。',w:'知道為什麼出事之後，有的單位查得出原因，有的只能說不知道。',k:[['日誌','系統自己寫下的流水帳。'],['SIEM','把各處的日誌收在一起比對的系統。'],['告警','發現異常時發出的通知。']]},
+llm:{a:'一個讀過非常多書、很會接話的人。你說上半句，他接下半句，接得又快又順。但他不是在查資料，所以也會很順地講錯。',w:'知道 AI 的回答為什麼有時候錯得理直氣壯。',k:[['語言模型','根據前文接出後續文字的 AI。'],['Token','模型處理文字的最小單位。'],['幻覺','通順但不正確的回答。'],['RAG','先找資料、再請 AI 根據資料回答。']]}
+};
+
 const LES={};STAGES.forEach((st,si)=>st[4].forEach((l,i)=>{if(typeof l==='string')LES[l]={si,i};}));
-function course(){let h='<p class="lead" style="max-width:none">從上到下、一課一課照順序走，每一課只用前面教過的東西來解釋。已經有概念的話，可以直接跳到想看的階段。標示「準備中」的課還沒做好。</p>';
+function course(){let h='<p class="lead" style="max-width:none">課程依序安排，後面的課會用到前面的內容。已有基礎者可直接從任一階段開始。</p>';
  STAGES.forEach((st,si)=>{const ls=st[4],ready=ls.filter(l=>typeof l==='string'||l.intro),done=ls.filter(l=>(typeof l==='string'&&seen[l])||(l.intro&&seen._intro)).length;
   h+='<section class="stg"><div class="sth"><span class="sn">'+(si===0?'入門':'階段 '+si)+'</span><h2>'+st[1]+' '+st[2]+'</h2><span class="sq">'+st[3]+'</span><span class="sp">'+done+'／'+ready.length+' 課'+(ls.length>ready.length?'，另有 '+(ls.length-ready.length)+' 課準備中':'')+'</span></div><div class="lsn">';
   ls.forEach((l,i)=>{if(l.intro)h+='<button class="ls" data-go="intro"><i>1</i><span><b>資訊包含哪些東西</b><em>一張全貌圖，加上一個日常動作背後動用了哪些領域</em></span>'+(seen._intro?'<u>✓</u>':'')+'</button>';
@@ -2073,7 +2115,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 let gc='',gq='';
 const esc0=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const gcard=(g,showCat)=>{const t=g[5]&&T.find(x=>x.id===g[5]);return '<div class="gt">'+(showCat?'<span class="ct">'+GC.find(c=>c[0]===g[2])[1]+'</span>':'')+'<div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div>'+(t?'<button class="go" data-go="'+t.id+'">動手試：'+t.t+' →</button>':'')+'</div>';};
+const gcard=(g,showCat)=>{const t=g[5]&&T.find(x=>x.id===g[5]);return '<div class="gt">'+(showCat?'<span class="ct">'+GC.find(c=>c[0]===g[2])[1]+'</span>':'')+'<div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div>'+(t?'<button class="go" data-go="'+t.id+'">相關主題：'+t.t+' →</button>':'')+'</div>';};
 const bindGo=el=>el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;});
 function list(){
  const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';
@@ -2134,8 +2176,8 @@ function intro(){
  if(ich===0){const d=DOM.find(x=>x[0]===isel),ts=d[7].map(id=>T.find(t=>t.id===id)).filter(Boolean),gs=G.filter(g=>g[2]===d[6]).slice(0,8);
   h+='<p class="what">「資訊」不是一門技術，而是好幾個領域疊在一起。下面這張圖由下往上：先有硬體，硬體之間用網路連起來，上面跑作業系統，再往上是資料和應用程式。虛線的雲端，代表下面這幾層可以改成用租的。右邊兩條是貫穿每一層的工作。點任何一塊看說明。</p>'+introMap([isel])
    +'<div class="dd"><h3>'+d[1]+' '+d[2]+'</h3><p>'+d[3]+'</p><p class="ex">生活裡的例子：'+d[4]+'</p><p class="ex">常見的角色：'+d[5]+'</p>'
-   +(gs.length?'<div class="lk"><span>常聽到的名詞</span>'+gs.map(g=>'<button class="chipb" data-term="'+esc0(g[0])+'">'+esc0(g[0])+'</button>').join('')+'</div>':'')
-   +(ts.length?'<div class="lk"><span>可以動手試的主題</span>'+ts.map(t=>'<button class="chipb t" data-go="'+t.id+'">'+t.ic+' '+t.t+'</button>').join('')+'</div>':'<div class="lk"><span>這一塊的技術主題還在準備中</span></div>')+'</div>';}
+   +(gs.length?'<div class="lk"><span>常見名詞</span>'+gs.map(g=>'<button class="chipb" data-term="'+esc0(g[0])+'">'+esc0(g[0])+'</button>').join('')+'</div>':'')
+   +(ts.length?'<div class="lk"><span>相關主題</span>'+ts.map(t=>'<button class="chipb t" data-go="'+t.id+'">'+t.ic+' '+t.t+'</button>').join('')+'</div>':'<div class="lk"><span>這一塊的技術主題還在準備中</span></div>')+'</div>';}
  else if(ich===1){const s=STORY[istep];
   h+='<p class="what">用「在手機上訂一張票」這件事，看每個領域各自做了什麼。按「下一步」，圖上亮起來的就是這一步用到的領域。</p>'+introMap(s[0])
    +'<div class="dd"><div class="stepno">第 '+(istep+1)+' 步，共 '+STORY.length+' 步</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p><p class="ex">用到的領域：'+s[0].map(id=>DOM.find(x=>x[0]===id)[2]).join('、')+'</p></div>'
@@ -2156,11 +2198,12 @@ let labT=[];
 function stop(){clearTimeout(timer);cancelAnimationFrame(raf);labT.forEach(clearTimeout);labT.forEach(clearInterval);labT=[];}
 function open(t){
  stop();cur=t;si=0;auto=false;seen[t.id]=1;save();
- if(t.play&&!t._p){t._p=1;t.scenes=[{n:'自己動手試',play:t.play,nodes:t.play.nodes,steps:[]}].concat(t.scenes);}
+ if(t.play&&!t._p){t._p=1;t.scenes=[{n:'實作',play:t.play,nodes:t.play.nodes,steps:[]}].concat(t.scenes);}
  const V=$('view');
  let h=lessonNav(t)+'<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bk">← 全部主題</button><h2>'+t.ic+' '+t.t+'</h2></div><p class="what">'+t.what+'</p>';
+ {const E=EASY[t.id];if(E)h+='<div class="easy"><div><b>打個比方</b>'+E.a+'</div><div><b>什麼時候會用到</b>'+E.w+'</div><div><b>本課名詞</b><dl>'+E.k.map(k=>'<dt>'+k[0]+'</dt><dd>'+k[1]+'</dd>').join('')+'</dl></div></div>';}
  if(t.scenes.length>1)h+='<div class="tabs" role="tablist">'+t.scenes.map((s,i)=>'<button class="tab" role="tab" data-i="'+i+'">'+s.n+'</button>').join('')+'</div>';
- h+='<div class="pc" id="pc" hidden><div class="tt">你來操作</div><div class="pcu" id="pcu"></div><div class="ppv" id="ppv" hidden></div><div class="scr" id="pscr" hidden></div></div>';
+ h+='<div class="pc" id="pc" hidden><div class="tt">操作</div><div class="pcu" id="pcu"></div><div class="ppv" id="ppv" hidden></div><div class="scr" id="pscr" hidden></div></div>';
  h+='<div class="stage" id="stg"><svg id="sv" viewBox="0 0 560 262" role="img" aria-label="示意圖"></svg></div>'
   +'<div id="labw" hidden style="display:flex;flex-direction:column;gap:10px"><div class="lab" id="lab"><div class="lc"><div class="lb br" id="L-br"><div class="bar"><i></i><i></i><i></i><span class="url" id="L-url"></span></div><div class="pg" id="L-pg"></div></div><div class="who">⬆ 前端：在你的瀏覽器裡</div><button class="btn" id="L-tam" hidden>🕵️ 偷改網址，看別人的訂單 1002</button></div>'
   +'<div class="rc"><div class="lb api" id="L-api"><div class="hd">🔌 API：後端對外的窗口</div><ul id="L-rt"></ul></div><div class="lb be" id="L-be"><div class="hd">⚙️ 後端程式</div><div id="L-ck"></div></div><div class="lb db" id="L-db"><div class="hd">🗄️ 資料庫：orders 資料表</div><div class="tw" id="L-tb"></div></div><div class="who">⬆ 這三個都在遠端的伺服器上</div></div><div class="lpk" id="L-pk"></div></div>'
@@ -2168,10 +2211,10 @@ function open(t){
   +'<div class="wire" id="pw" hidden><b id="pwt"></b><pre id="pwx"></pre></div>'
   +'<div class="cap" aria-live="polite"><div class="stepno" id="sn"></div><div class="chips" id="ch"></div><p id="tx"></p></div>'
   +'<div class="ctl"><button class="btn" id="pv">上一步</button><button class="btn pri" id="nx">下一步</button><button class="btn" id="au">自動播放</button><div class="dots" id="dots"></div></div>';
- if(t.evo)h+='<h3>現在該用哪一種</h3><div class="evo">'+t.evo.map(e=>'<div class="ev"><span class="st '+e[0]+'">'+ST[e[0]]+'</span><div><b>'+e[1]+'</b><span class="d">'+e[2]+'</span></div></div>').join('')+'</div>';
- {const rel=G.filter(g=>g[5]===t.id);if(rel.length)h+='<h3>這個主題會用到的名詞</h3><div class="gls">'+rel.map(g=>'<div class="gt"><div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div></div>').join('')+'</div>';}
- if(CAN[t.id])h+='<div class="can"><b>學完這一課，你應該答得出來</b>'+CAN[t.id]+'</div>';
- if(t.tips)h+='<h3>順便記一下</h3><ul class="tips">'+t.tips.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ if(t.evo)h+='<h3>新舊做法對照</h3><div class="evo">'+t.evo.map(e=>'<div class="ev"><span class="st '+e[0]+'">'+ST[e[0]]+'</span><div><b>'+e[1]+'</b><span class="d">'+e[2]+'</span></div></div>').join('')+'</div>';
+ {const rel=G.filter(g=>g[5]===t.id);if(rel.length)h+='<h3>相關名詞</h3><div class="gls">'+rel.map(g=>'<div class="gt"><div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div></div>').join('')+'</div>';}
+ if(CAN[t.id])h+='<div class="can"><b>想一想</b>'+CAN[t.id]+'</div>';
+ if(t.tips)h+='<h3>補充</h3><ul class="tips">'+t.tips.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
  const i=T.indexOf(t),n=T[(i+1)%T.length];
  h+='<div class="ctl" style="margin-top:6px"><button class="btn" id="nt">下一個主題：'+n.t+' →</button></div></div>';
  V.innerHTML=h+lessonNav(t);bindGo(V);
