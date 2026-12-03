@@ -152,7 +152,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--panel2);border-rad
 .ls{text-align:left;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 12px;min-width:0}
 button.ls:hover{border-color:var(--accent)}.ls:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 .ls i{font-style:normal;font-weight:700;color:var(--accent);min-width:1.4em;text-align:right}.ls b{display:block;font-size:15px}.ls em{font-style:normal;font-size:13px;color:var(--muted);display:block;line-height:1.45}
-.ls u{margin-left:auto;text-decoration:none;color:var(--ok);font-weight:700}.ls.todo{opacity:.55;border-style:dashed}
+.ls u{margin-left:auto;text-decoration:none;color:var(--ok);font-weight:700}.ls.todo{opacity:.55;border-style:dashed}.ls.rv{background:#f6f1ff;border-color:#d9cdf3}.rvq{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
 .lnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}.lnav .sp2{flex:1}
 .can{border-left:5px solid var(--accent);background:#f6f1ff;border-radius:10px;padding:10px 14px}.can b{display:block;font-size:13px;color:var(--accent)}
 .easy{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}.easy>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;min-width:0}
@@ -1937,17 +1937,32 @@ inject:{a:'助理替你整理信件時，其中一封信寫著「看到這封信
 });
 
 const LES={};STAGES.forEach((st,si)=>st[4].forEach((l,i)=>{if(typeof l==='string')LES[l]={si,i};}));
+// 本課名詞併入名詞查詢：同名的沿用名詞查詢的解釋，沒有的就新增；每個名詞記下最早出現的課
+const ALIAS={'釣魚信':'釣魚','雲端服務':'雲端','套件':'套件、函式庫','相依':'相依套件','主機':'伺服器','網域':'網域（AD）','Token@session':'權杖','Token@llm':'Token（AI）'};
+const CAT2G={hw:'sys',net:'net',web:'web',data:'data',dev:'dev',sys:'ops',sec:'sec',ai:'ai'};
+function mergeTerms(){const by={};G.forEach(g=>by[g[0]]=g);
+ STAGES.forEach(st=>st[4].forEach(id=>{if(typeof id!=='string')return;const E=EASY[id],t=T.find(x=>x.id===id);if(!E)return;
+  E.k.forEach(k=>{const nm=ALIAS[k[0]+'@'+id]||ALIAS[k[0]]||k[0];let g=by[nm];
+   if(g){k[1]=g[3];k[2]=g[0];}else{g=[nm,'',CAT2G[t.cat]||'ops',k[1],'',id];G.push(g);by[nm]=g;k[2]=nm;}
+   if(!g[6])g[6]=id;});}));}
+function review(si){const st=STAGES[si],ids=st[4].filter(l=>typeof l==='string'),nx=STAGES[si+1];
+ let h='<div class="panel"><h2>'+st[1]+' 階段 '+si+'　'+st[2]+'：複習</h2><p class="what">這個階段要回答的問題：'+st[3]+'</p><h3>想一想</h3><div class="rvq">'+ids.map((id,i)=>{const t=T.find(x=>x.id===id);return '<button class="ls" data-go="'+id+'"><i>'+(i+1)+'</i><span><b>'+(CAN[id]||t.t)+'</b><em>答不出來的話，回到「'+t.t+'」</em></span>'+(seen[id]?'<u>✓</u>':'')+'</button>';}).join('')+'</div>';
+ const names=[];ids.forEach(id=>(EASY[id]?EASY[id].k:[]).forEach(k=>{if(!names.includes(k[2]||k[0]))names.push(k[2]||k[0]);}));
+ h+='<h3>這個階段的名詞（'+names.length+' 個）</h3><div class="lk">'+names.map(n=>'<button class="chipb" data-term="'+esc0(n)+'">'+esc0(n)+'</button>').join('')+'</div>';
+ h+='<div class="ctl" style="margin-top:8px"><button class="btn" data-go="course">← 課程</button>'+(nx?'<button class="btn pri" data-go="'+nx[4].find(l=>typeof l==='string')+'">下一階段：'+nx[2]+'</button>':'')+'</div></div>';
+ $('vcb').innerHTML=h;bindGo($('vcb'));$('vcb').querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{gq=b.dataset.term;location.hash='terms';});}
 function course(){let h='<p class="lead" style="max-width:none">課程依序安排，後面的課會用到前面的內容。已有基礎者可直接從任一階段開始。</p>';
  STAGES.forEach((st,si)=>{const ls=st[4],ready=ls.filter(l=>typeof l==='string'||l.intro),done=ls.filter(l=>(typeof l==='string'&&seen[l])||(l.intro&&seen._intro)).length;
   h+='<section class="stg"><div class="sth"><span class="sn">'+(si===0?'入門':'階段 '+si)+'</span><h2>'+st[1]+' '+st[2]+'</h2><span class="sq">'+st[3]+'</span><span class="sp">'+done+'／'+ready.length+' 課'+(ls.length>ready.length?'，另有 '+(ls.length-ready.length)+' 課準備中':'')+'</span></div><div class="lsn">';
   ls.forEach((l,i)=>{if(l.intro)h+='<button class="ls" data-go="intro"><i>1</i><span><b>資訊包含哪些東西</b><em>一張全貌圖，加上一個日常動作背後動用了哪些領域</em></span>'+(seen._intro?'<u>✓</u>':'')+'</button>';
    else if(l.todo)h+='<div class="ls todo"><i>'+(i+1)+'</i><span><b>'+l.todo+'</b><em>準備中</em></span></div>';
    else{const t=T.find(x=>x.id===l);h+='<button class="ls" data-go="'+l+'"><i>'+(i+1)+'</i><span><b>'+t.t+'</b><em>'+t.s+'</em></span>'+(seen[l]?'<u>✓</u>':'')+'</button>';}});
+  if(si>0)h+='<button class="ls rv" data-go="rv'+si+'"><i>✓</i><span><b>階段複習</b><em>這個階段的問題和名詞</em></span></button>';
   h+='</div></section>';});
  $('vcb').innerHTML=h;bindGo($('vcb'));}
 // 主題頁上方的課程導覽列
 function lessonNav(t){const L=LES[t.id];if(!L)return '';const st=STAGES[L.si],ids=st[4].filter(l=>typeof l==='string'),k=ids.indexOf(t.id),pv=ids[k-1],nx=ids[k+1];
- return '<div class="lnav"><button class="btn" data-go="course">← 課程</button><span>階段 '+L.si+'　'+st[2]+'　第 '+(k+1)+' 課，共 '+ids.length+' 課</span><span class="sp2"></span>'+(pv?'<button class="btn" data-go="'+pv+'">上一課</button>':'')+(nx?'<button class="btn pri" data-go="'+nx+'">下一課：'+T.find(x=>x.id===nx).t+'</button>':'<button class="btn pri" data-go="course">這個階段完成了</button>')+'</div>';}
+ return '<div class="lnav"><button class="btn" data-go="course">← 課程</button><span>階段 '+L.si+'　'+st[2]+'　第 '+(k+1)+' 課，共 '+ids.length+' 課</span><span class="sp2"></span>'+(pv?'<button class="btn" data-go="'+pv+'">上一課</button>':'')+(nx?'<button class="btn pri" data-go="'+nx+'">下一課：'+T.find(x=>x.id===nx).t+'</button>':'<button class="btn pri" data-go="rv'+L.si+'">階段複習</button>')+'</div>';}
 
 const GC=[['web','網站'],['net','網路'],['sys','系統與硬體'],['data','資料'],['sec','資安'],['dev','開發'],['cloud','雲端'],['ops','維運與管理'],['ai','AI']];
 const G=[
@@ -2158,7 +2173,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 let gc='',gq='';
 const esc0=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const gcard=(g,showCat)=>{const t=g[5]&&T.find(x=>x.id===g[5]);return '<div class="gt">'+(showCat?'<span class="ct">'+GC.find(c=>c[0]===g[2])[1]+'</span>':'')+'<div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div>'+(t?'<button class="go" data-go="'+t.id+'">相關主題：'+t.t+' →</button>':'')+'</div>';};
+const gcard=(g,showCat)=>{const t=g[5]&&T.find(x=>x.id===g[5]),l=g[6]&&LES[g[6]],lt=l&&T.find(x=>x.id===g[6]);return '<div class="gt">'+(showCat?'<span class="ct">'+GC.find(c=>c[0]===g[2])[1]+'</span>':'')+'<div><b>'+esc0(g[0])+'</b>'+(g[1]?' <span class="en">'+esc0(g[1])+'</span>':'')+'</div><div class="d">'+esc0(g[3])+'</div>'+(g[4]?'<div class="ex">'+esc0(g[4])+'</div>':'')+(lt?'<button class="go" data-go="'+lt.id+'">階段 '+l.si+'：'+lt.t+' →</button>':t?'<button class="go" data-go="'+t.id+'">相關主題：'+t.t+' →</button>':'')+'</div>';};
 const bindGo=el=>el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;});
 function list(){
  const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';
@@ -2172,7 +2187,7 @@ function list(){
  if(!L.children.length)L.innerHTML='<p class="lead">找不到符合的主題。也可以到「名詞查詢」找找看。</p>';
 }
 function listG(){
- const q=$('q2').value.trim().toLowerCase(),gs=G.filter(g=>q?(g[0]+' '+g[1]+' '+g[3]).toLowerCase().includes(q):(!gc||g[2]===gc));
+ const q=$('q2').value.trim().toLowerCase(),rank=g=>g[0].toLowerCase()===q?0:g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q)?1:2,gs=G.filter(g=>q?(g[0]+' '+g[1]+' '+g[3]).toLowerCase().includes(q):(!gc||g[2]===gc)).sort((x,y)=>q?rank(x)-rank(y):0);
  $('gcat').hidden=!!q;$('gcat').innerHTML='<button class="tab" data-c="" aria-selected="'+(!gc)+'">全部（'+G.length+'）</button>'+GC.map(c=>'<button class="tab" data-c="'+c[0]+'" aria-selected="'+(gc===c[0])+'">'+c[1]+'（'+G.filter(g=>g[2]===c[0]).length+'）</button>').join('');
  $('gcat').querySelectorAll('button').forEach(b=>b.onclick=()=>{gc=b.dataset.c;listG();});
  $('gls').innerHTML=gs.length?gs.map(g=>gcard(g,q||!gc)).join(''):'<p class="lead" style="grid-column:1/-1">找不到這個名詞。換個說法，或用英文、縮寫試試。</p>';bindGo($('gls'));
@@ -2244,7 +2259,7 @@ function open(t){
  if(t.play&&!t._p){t._p=1;t.scenes=[{n:'實作',play:t.play,nodes:t.play.nodes,steps:[]}].concat(t.scenes);}
  const V=$('view');
  let h=lessonNav(t)+'<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bk">← 全部主題</button><h2>'+t.ic+' '+t.t+'</h2></div><p class="what">'+t.what+'</p>';
- {const E=EASY[t.id];if(E)h+='<div class="easy"><div><b>打個比方</b>'+E.a+'</div><div><b>什麼時候會用到</b>'+E.w+'</div><div><b>本課名詞</b><dl>'+E.k.map(k=>'<dt>'+k[0]+'</dt><dd>'+k[1]+'</dd>').join('')+'</dl></div></div>';}
+ {const E=EASY[t.id];if(E)h+='<div class="easy"><div><b>打個比方</b>'+E.a+'</div><div><b>什麼時候會用到</b>'+E.w+'</div><div><b>本課名詞</b><dl>'+E.k.map(k=>'<dt>'+esc0(k[2]||k[0])+'</dt><dd>'+esc0(k[1])+'</dd>').join('')+'</dl></div></div>';}
  if(t.scenes.length>1)h+='<div class="tabs" role="tablist">'+t.scenes.map((s,i)=>'<button class="tab" role="tab" data-i="'+i+'">'+s.n+'</button>').join('')+'</div>';
  h+='<div class="pc" id="pc" hidden><div class="tt">操作</div><div class="pcu" id="pcu"></div><div class="ppv" id="ppv" hidden></div><div class="scr" id="pscr" hidden></div></div>';
  h+='<div class="stage" id="stg"><svg id="sv" viewBox="0 0 560 262" role="img" aria-label="示意圖"></svg></div>'
@@ -2255,7 +2270,7 @@ function open(t){
   +'<div class="cap" aria-live="polite"><div class="stepno" id="sn"></div><div class="chips" id="ch"></div><p id="tx"></p></div>'
   +'<div class="ctl"><button class="btn" id="pv">上一步</button><button class="btn pri" id="nx">下一步</button><button class="btn" id="au">自動播放</button><div class="dots" id="dots"></div></div>';
  if(t.evo)h+='<h3>新舊做法對照</h3><div class="evo">'+t.evo.map(e=>'<div class="ev"><span class="st '+e[0]+'">'+ST[e[0]]+'</span><div><b>'+e[1]+'</b><span class="d">'+e[2]+'</span></div></div>').join('')+'</div>';
- {const rel=G.filter(g=>g[5]===t.id);if(rel.length)h+='<h3>相關名詞</h3><div class="gls">'+rel.map(g=>'<div class="gt"><div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div></div>').join('')+'</div>';}
+ {const mine=(EASY[t.id]?EASY[t.id].k:[]).map(k=>k[2]||k[0]),rel=G.filter(g=>g[5]===t.id&&!mine.includes(g[0])&&g[4]);if(rel.length)h+='<h3>相關名詞</h3><div class="gls">'+rel.map(g=>'<div class="gt"><div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div></div>').join('')+'</div>';}
  if(CAN[t.id])h+='<div class="can"><b>想一想</b>'+CAN[t.id]+'</div>';
  if(t.tips)h+='<h3>補充</h3><ul class="tips">'+t.tips.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
  const i=T.indexOf(t),n=T[(i+1)%T.length];
@@ -2445,14 +2460,15 @@ function labRender(sc,n){
  const bk=$('L-back');if(bk)bk.onclick=()=>one('回到訂單列表。',Object.assign({},HOME));
  tam.onclick=()=>playRun(FLOW.tamper());
 }
-function route(){const id=decodeURIComponent(location.hash.slice(1)),t=T.find(x=>x.id===id),v=t?'view':id==='topics'?'vt':id==='terms'?'vg':id==='intro'?'vi':id==='course'?'vc':'home';
+function route(){const id=decodeURIComponent(location.hash.slice(1)),t=T.find(x=>x.id===id),rv=/^rv([1-8])$/.exec(id),v=t?'view':id==='topics'?'vt':id==='terms'?'vg':id==='intro'?'vi':(id==='course'||rv)?'vc':'home';
  ['home','vt','vg','vi','vc','view'].forEach(k=>$(k).hidden=k!==v);
  if(t)return open(t);stop();cur=null;$('view').innerHTML='';
- if(v==='vt')list();else if(v==='vg'){if(gq){$('q2').value=gq;gq='';}listG();}else if(v==='vi'){seen._intro=1;save();intro();}else if(v==='vc')course();else{$('hnT').textContent=T.length+' 個主題';$('hnG').textContent=G.length+' 個名詞';}
+ if(v==='vt')list();else if(v==='vg'){if(gq){$('q2').value=gq;gq='';}listG();}else if(v==='vi'){seen._intro=1;save();intro();}else if(v==='vc'){if(rv)review(+rv[1]);else course();}else{$('hnT').textContent=T.length+' 個主題';$('hnG').textContent=G.length+' 個名詞';}
  window.scrollTo(0,0);}
 bindGo(document);
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(!cur||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){setAuto(false);go(step+1);}if(e.key==='ArrowLeft'){setAuto(false);go(step-1);}});
+mergeTerms();
 route();
 </script>
 </body>
