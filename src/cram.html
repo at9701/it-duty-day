@@ -125,6 +125,23 @@ code{font-family:var(--mono);font-size:.92em;background:var(--panel2);border-rad
 .gt .d{font-size:14.5px}.gt .ex{font-size:13.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px}
 .gt .go{align-self:flex-start;font-size:13px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:3px 11px;color:var(--accent);font-weight:700;margin-top:2px}
 .gt .ct{font-size:11.5px;color:var(--accent);font-weight:700;letter-spacing:.05em}
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.hb{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(28,42,54,.08);min-height:210px}
+.hb:hover{border-color:var(--accent)}.hb:focus-visible,.dm:focus-visible,.chipb:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.hb .hi{font-size:38px;line-height:1}.hb b{font-size:22px}.hb span{color:var(--muted);font-size:15px}.hb em{margin-top:auto;font-style:normal;font-weight:700;color:var(--accent);font-size:14px}
+@media (max-width:760px){.hub{grid-template-columns:1fr}.hb{min-height:0}}
+.top h1{margin:0}
+.map{display:grid;grid-template-columns:1fr 74px 74px;gap:8px}
+.stk{display:flex;flex-direction:column;gap:8px;min-width:0}.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dm{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center;min-width:0;transition:background .2s,border-color .2s}
+.dm span{font-size:20px}.dm.on{border-color:var(--accent);background:#efe9fb;box-shadow:0 0 0 4px rgba(122,79,208,.15)}
+.dm.side{writing-mode:vertical-rl;letter-spacing:.15em;padding:8px}.dm.cl{border-style:dashed}
+@media (max-width:520px){.map{grid-template-columns:1fr 46px 46px}.dm{font-size:13px;padding:9px 4px;gap:4px}.dm span{font-size:16px}.r3 .dm{flex-direction:column}}
+.dd{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--panel2)}
+.dd h3{margin:0;font-size:19px}.dd p{margin:0}.dd .ex{color:var(--muted);font-size:14.5px}
+.lk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.lk>span{font-size:13px;color:var(--muted);flex-basis:100%}
+.chipb{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13.5px}.chipb.t{color:var(--accent);font-weight:700}
+.tp .ic{min-width:1.3em;text-align:center}
 @media (prefers-reduced-motion:reduce){.nd.pulse rect{animation:none}}
 </style>
 </head>
@@ -134,13 +151,28 @@ code{font-family:var(--mono);font-size:.92em;background:var(--panel2);border-rad
  <div id="home">
   <div style="display:flex;flex-direction:column;gap:12px">
    <h1>資訊補習班</h1>
-   <p class="lead">給想弄懂資訊名詞和技術的人，不需要資訊背景。「技術主題」可以自己動手操作，看背後怎麼運作；「名詞對照」用一句白話解釋常聽到的詞。不用考試。</p>
-   <input class="q" id="q" type="search" placeholder="找主題或名詞，例如 憑證、API、快取" aria-label="搜尋主題或名詞">
-   <div class="tabs" id="htabs"><button class="tab" data-v="t"></button><button class="tab" data-v="g"></button></div>
-   <div class="legend" id="lgd">對照表的標記：<span class="st use">建議使用</span><span class="st ok">可用，有條件</span><span class="st old">逐步淘汰</span><span class="st no">不要再用</span></div>
+   <p class="lead">給想弄懂資訊名詞和技術的人，不需要資訊背景，也不用考試。第一次來請從入門課程開始。</p>
   </div>
-  <div id="list" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div>
-  <div id="gl" style="display:flex;flex-direction:column;gap:12px;margin-top:14px" hidden><div class="tabs" id="gcat"></div><div class="gls" id="gls"></div></div>
+  <div class="hub">
+   <button class="hb" data-go="intro"><span class="hi" aria-hidden="true">🎓</span><b>入門課程</b><span>「資訊」到底包含哪些東西？先看全貌，再決定要往哪裡深入。</span><em>從這裡開始</em></button>
+   <button class="hb" data-go="topics"><span class="hi" aria-hidden="true">🧪</span><b>技術主題</b><span>一個主題講一項技術，可以自己動手操作，看背後怎麼運作。</span><em id="hnT"></em></button>
+   <button class="hb" data-go="terms"><span class="hi" aria-hidden="true">📖</span><b>名詞查詢</b><span>聽到不懂的詞就來查：一句白話，加上實際會聽到的說法。</span><em id="hnG"></em></button>
+  </div>
+ </div>
+ <div id="vt" hidden style="display:flex;flex-direction:column;gap:12px">
+  <div class="top"><button class="btn" data-go="">← 補習班首頁</button><h1 style="font-size:26px">技術主題</h1></div>
+  <input class="q" id="q" type="search" placeholder="找主題，例如 憑證、FTP、API" aria-label="搜尋主題">
+  <div class="legend">對照表的標記：<span class="st use">建議使用</span><span class="st ok">可用，有條件</span><span class="st old">逐步淘汰</span><span class="st no">不要再用</span></div>
+  <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+ </div>
+ <div id="vg" hidden style="display:flex;flex-direction:column;gap:12px">
+  <div class="top"><button class="btn" data-go="">← 補習班首頁</button><h1 style="font-size:26px">名詞查詢</h1></div>
+  <input class="q" id="q2" type="search" placeholder="輸入名詞，中文、英文、縮寫都可以" aria-label="搜尋名詞">
+  <div class="tabs" id="gcat"></div><div class="gls" id="gls"></div>
+ </div>
+ <div id="vi" hidden style="display:flex;flex-direction:column;gap:12px">
+  <div class="top"><button class="btn" data-go="">← 補習班首頁</button><h1 style="font-size:26px">入門課程</h1></div>
+  <div id="vib" style="display:flex;flex-direction:column;gap:12px"></div>
  </div>
  <div id="view" hidden></div>
  <p class="foot">內容是一般性的觀念說明，實際做法以你所屬單位的規定和產品文件為準。</p>
@@ -1373,30 +1405,85 @@ let seen={};try{seen=JSON.parse(localStorage.getItem('itcram_v1')||'{}')||{};}ca
 const save=()=>{try{localStorage.setItem('itcram_v1',JSON.stringify(seen));}catch(e){}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-let hv='t',gc='';
+let gc='',gq='';
 const esc0=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const gcard=(g,showCat)=>{const t=g[5]&&T.find(x=>x.id===g[5]);return '<div class="gt">'+(showCat?'<span class="ct">'+GC.find(c=>c[0]===g[2])[1]+'</span>':'')+'<div><b>'+esc0(g[0])+'</b> <span class="en">'+esc0(g[1])+'</span></div><div class="d">'+esc0(g[3])+'</div><div class="ex">'+esc0(g[4])+'</div>'+(t?'<button class="go" data-go="'+t.id+'">動手試：'+t.t+' →</button>':'')+'</div>';};
 const bindGo=el=>el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;});
 function list(){
  const q=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';
- const hb=$('htabs').children;hb[0].textContent='技術主題（'+T.length+'）';hb[1].textContent='名詞對照（'+G.length+'）';
- [...hb].forEach(b=>{b.setAttribute('aria-selected',!q&&b.dataset.v===hv);b.onclick=()=>{hv=b.dataset.v;$('q').value='';try{history.replaceState(null,'',hv==='g'?'#terms':location.pathname);}catch(e){}list();};});
- const showT=q||hv==='t',showG=q||hv==='g';L.hidden=!showT;$('gl').hidden=!showG;$('lgd').hidden=!showT||!!q;
- if(showT)for(const [cid,cn] of CATS){
+ for(const [cid,cn] of CATS){
   const ts=T.filter(t=>t.cat===cid&&(!q||(t.t+t.s+t.what+(t.evo||[]).map(e=>e[1]).join(' ')).toLowerCase().includes(q)));
   if(!ts.length)continue;
   const h=document.createElement('h2');h.className='cat';h.textContent=cn;L.appendChild(h);
   const g=document.createElement('div');g.className='grid';L.appendChild(g);
   for(const t of ts){const b=document.createElement('button');b.className='tp';b.innerHTML='<span class="ic" aria-hidden="true">'+t.ic+'</span><span><b>'+t.t+'</b><span class="s">'+t.s+'</span></span>'+(seen[t.id]?'<span class="done">✓ 看過</span>':'');b.onclick=()=>{location.hash=t.id;};g.appendChild(b);}
  }
- if(showG){const gs=G.filter(g=>q?(g[0]+' '+g[1]+' '+g[3]).toLowerCase().includes(q):(!gc||g[2]===gc));
-  $('gcat').hidden=!!q;$('gcat').innerHTML='<button class="tab" data-c="" aria-selected="'+(!gc)+'">全部</button>'+GC.map(c=>'<button class="tab" data-c="'+c[0]+'" aria-selected="'+(gc===c[0])+'">'+c[1]+'（'+G.filter(g=>g[2]===c[0]).length+'）</button>').join('');
-  $('gcat').querySelectorAll('button').forEach(b=>b.onclick=()=>{gc=b.dataset.c;list();});
-  $('gls').innerHTML=(q&&gs.length?'<h2 class="cat" style="grid-column:1/-1">名詞</h2>':'')+gs.map(g=>gcard(g,q||!gc)).join('');bindGo($('gls'));
-  if(q&&!gs.length)$('gl').hidden=true;}
- if(q&&!L.children.length&&$('gl').hidden){L.hidden=false;L.innerHTML='<p class="lead">找不到符合的主題或名詞。</p>';}
+ if(!L.children.length)L.innerHTML='<p class="lead">找不到符合的主題。也可以到「名詞查詢」找找看。</p>';
 }
-$('q').addEventListener('input',list);
+function listG(){
+ const q=$('q2').value.trim().toLowerCase(),gs=G.filter(g=>q?(g[0]+' '+g[1]+' '+g[3]).toLowerCase().includes(q):(!gc||g[2]===gc));
+ $('gcat').hidden=!!q;$('gcat').innerHTML='<button class="tab" data-c="" aria-selected="'+(!gc)+'">全部（'+G.length+'）</button>'+GC.map(c=>'<button class="tab" data-c="'+c[0]+'" aria-selected="'+(gc===c[0])+'">'+c[1]+'（'+G.filter(g=>g[2]===c[0]).length+'）</button>').join('');
+ $('gcat').querySelectorAll('button').forEach(b=>b.onclick=()=>{gc=b.dataset.c;listG();});
+ $('gls').innerHTML=gs.length?gs.map(g=>gcard(g,q||!gc)).join(''):'<p class="lead" style="grid-column:1/-1">找不到這個名詞。換個說法，或用英文、縮寫試試。</p>';bindGo($('gls'));
+}
+// 入門課程：資訊包含哪些東西
+// 領域：[id, 圖示, 名稱, 白話, 生活裡的例子, 常見的角色, 名詞分類, [相關主題]]
+const DOM=[
+['app','🖥️','應用程式','使用者實際在用的東西：網站、手機 App、公司的各種系統。背後通常分成前端（畫面）、後端（處理）和 API（兩邊溝通的窗口）。','你用的購物網站、訂票 App、公司的請假系統，都是應用程式。','前端工程師、後端工程師、UI／UX 設計師','web',['fe-be','url','api','session','http-https','front']],
+['dev','⌨️','開發','把「想要一個什麼」變成真的能用的程式的過程：釐清需求、寫程式、測試、改版、上線。','App 每隔一陣子跳出「有新版本」，就是開發團隊又改了一版。','工程師、系統分析師、測試人員、專案經理','dev',['git','api']],
+['ai','🤖','AI','讓電腦從大量資料裡學出規律，用來回答問題、產生文字和圖片、做判斷。','聊天機器人、照片自動分類、信箱自動擋垃圾信。','資料科學家、AI 工程師','ai',['llm']],
+['data','🗄️','資料','系統真正要保存的東西：存在哪裡、怎麼查得快、很多人同時改會不會亂、壞了怎麼救回來。','你的訂單紀錄、存款餘額、病歷，都是存在資料庫裡的資料。','資料庫管理師、資料工程師、資料分析師','data',['db','backup','charset','upload']],
+['os','⚙️','作業系統與主機','管理硬體、讓程式可以執行的基礎軟體，以及上面的帳號和權限。Windows、Linux、手機的 Android 和 iOS 都是。','你登入公司電腦用的帳號、能開哪些資料夾，都是這一層在管。','系統管理員','sys',['ad','vm','patch']],
+['net','🌐','網路','把設備連在一起、讓資料送得到對方的路。從家裡的 Wi-Fi 分享器，到連接全世界的網際網路。','網頁打不開、視訊卡卡的、連不上印表機，多半是這一層的事。','網路工程師','net',['net','dns','dhcp','tcpudp','wifi','vpn','fw']],
+['hw','🔧','硬體','看得到、摸得到的設備：電腦、手機、伺服器、硬碟、印表機、機房裡的機櫃和電力。','電腦變慢要加記憶體、硬碟壞了資料不見、印表機卡紙。','硬體維修人員、機房管理人員','sys',[]],
+['cloud','☁️','雲端','把主機、儲存空間、軟體改成向業者租用，透過網路使用，不用自己買設備、蓋機房。','線上信箱、雲端硬碟、串流影音，東西都不在你的電腦裡。','雲端工程師、雲端架構師','cloud',['vm','front']],
+['sec','🛡️','資安','確保對的人才能用、資料不被偷也不被改、出了事查得出來。它不是獨立的一層，而是上面每一層都要顧到。','登入要收簡訊驗證碼、收到詐騙信、新聞報導某公司被勒索。','資安工程師、資安分析師、稽核人員','sec',['auth','cert','crypto','ransom','remote']],
+['ops','🧰','維運與管理','讓系統每天正常運作：監控、更新、備份、處理使用者的問題，還有相關的制度、採購和稽核。','半夜系統當機有人處理、打電話問資訊單位「我的電腦怎麼了」。','維運工程師、服務台人員、資訊主管','ops',['log','patch','backup']]
+];
+// 一個日常動作，背後動用了哪些領域
+const STORY=[
+[['hw','os'],'你拿出手機，點開訂票 App','手機本身是硬體；讓 App 可以執行、可以用螢幕和網路的，是手機的作業系統。'],
+[['net'],'手機連上網路，找到訂票系統的主機','先透過 Wi-Fi 或行動網路連出去，再用 DNS 把名稱換成位址，資料才知道要送去哪裡。'],
+[['app'],'畫面上出現場次和座位','你看到的畫面是前端。它透過 API 向後端要資料，後端整理好再送回來。'],
+[['data'],'你選了一個座位','座位是誰的、賣出去沒有，都記在資料庫裡。你選的那一刻，資料庫要保證不會有另一個人同時買到同一個位子。'],
+[['sec'],'登入並付款','確認是你本人（身分驗證）、卡號在傳送過程中加密、只有你看得到自己的訂單，都是資安在做的事。'],
+[['cloud'],'開賣的瞬間，幾萬人同時湧入','這些主機多半是向雲端業者租的。人一多，可以在幾分鐘內自動多開幾十台，人潮退了再收回來。'],
+[['ops'],'半夜兩點，系統照常運作','有人設好監控，異常時會收到通知；資料每天備份；系統定期更新。你感覺不到這些事，就代表做得好。'],
+[['ai'],'App 跳出「你可能也喜歡」','系統根據你和其他人的紀錄，推測你可能有興趣的東西。這是 AI 常見的用途之一。'],
+[['dev'],'下個月，App 更新了新版','有人收集了使用者的意見，決定要改什麼，寫程式、測試，然後發布新版本。這整個過程就是開發。']
+];
+const ROLES=[
+['前端工程師','做你看得到的畫面和互動。'],['後端工程師','做伺服器上的程式：處理資料、檢查權限、提供 API。'],['全端工程師','前端和後端都做。'],
+['UI／UX 設計師','設計畫面長什麼樣、操作起來順不順。'],['系統分析師（SA）','把使用者的需求整理成工程師看得懂的規格。'],['專案經理（PM）','管進度、資源和溝通，確保東西做得出來。'],
+['測試人員（QA）','在上線前找出問題。'],['系統管理員','管主機、作業系統、帳號和權限。'],['網路工程師','管線路、交換器、路由器、防火牆、無線網路。'],
+['資料庫管理師（DBA）','管資料庫的效能、備份和安全。'],['維運工程師','讓系統穩定運作：部署、監控、處理異常。'],['資安人員','防護、監看、調查事件、檢查弱點，也負責制度和稽核。'],
+['服務台人員','使用者遇到問題時第一個接觸的人。'],['資料分析師','從資料裡找出有用的資訊，做成報表。']
+];
+const START=['net','dns','url','fe-be','db','http-https','auth','backup'];
+let ich=0,isel='app',istep=0;
+function introMap(on){const b=(id,cls)=>{const d=DOM.find(x=>x[0]===id);return '<button class="dm '+(cls||'')+(on.includes(id)?' on':'')+'" data-d="'+id+'"><span aria-hidden="true">'+d[1]+'</span>'+d[2]+'</button>';};
+ return '<div class="map"><div class="stk"><div class="r3">'+b('app')+b('dev')+b('ai')+'</div>'+b('data')+b('os')+b('net')+b('hw')+b('cloud','cl')+'</div>'+b('sec','side')+b('ops','side')+'</div>';}
+function intro(){
+ const V=$('vi');let h='<div class="tabs">'+['資訊包含哪些東西','一個動作的背後','有哪些角色','接下來看什麼'].map((n,i)=>'<button class="tab" data-ch="'+i+'" aria-selected="'+(ich===i)+'">'+(i+1)+'. '+n+'</button>').join('')+'</div><div class="panel">';
+ if(ich===0){const d=DOM.find(x=>x[0]===isel),ts=d[7].map(id=>T.find(t=>t.id===id)).filter(Boolean),gs=G.filter(g=>g[2]===d[6]).slice(0,8);
+  h+='<p class="what">「資訊」不是一門技術，而是好幾個領域疊在一起。下面這張圖由下往上：先有硬體，硬體之間用網路連起來，上面跑作業系統，再往上是資料和應用程式。虛線的雲端，代表下面這幾層可以改成用租的。右邊兩條是貫穿每一層的工作。點任何一塊看說明。</p>'+introMap([isel])
+   +'<div class="dd"><h3>'+d[1]+' '+d[2]+'</h3><p>'+d[3]+'</p><p class="ex">生活裡的例子：'+d[4]+'</p><p class="ex">常見的角色：'+d[5]+'</p>'
+   +(gs.length?'<div class="lk"><span>常聽到的名詞</span>'+gs.map(g=>'<button class="chipb" data-term="'+esc0(g[0])+'">'+esc0(g[0])+'</button>').join('')+'</div>':'')
+   +(ts.length?'<div class="lk"><span>可以動手試的主題</span>'+ts.map(t=>'<button class="chipb t" data-go="'+t.id+'">'+t.ic+' '+t.t+'</button>').join('')+'</div>':'<div class="lk"><span>這一塊的技術主題還在準備中</span></div>')+'</div>';}
+ else if(ich===1){const s=STORY[istep];
+  h+='<p class="what">用「在手機上訂一張票」這件事，看每個領域各自做了什麼。按「下一步」，圖上亮起來的就是這一步用到的領域。</p>'+introMap(s[0])
+   +'<div class="dd"><div class="stepno">第 '+(istep+1)+' 步，共 '+STORY.length+' 步</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p><p class="ex">用到的領域：'+s[0].map(id=>DOM.find(x=>x[0]===id)[2]).join('、')+'</p></div>'
+   +'<div class="ctl"><button class="btn" id="ipv"'+(istep?'':' disabled')+'>上一步</button><button class="btn pri" id="inx">'+(istep+1<STORY.length?'下一步':'從頭再看')+'</button><div class="dots">'+STORY.map((x,i)=>'<i class="'+(i<=istep?'on':'')+'"></i>').join('')+'</div></div>';}
+ else if(ich===2){h+='<p class="what">資訊人員不是「會修電腦的人」一種而已。下面是常見的分工，小單位裡常常一個人兼好幾個。</p><div class="gls">'+ROLES.map(r=>'<div class="gt"><b>'+r[0]+'</b><div class="d">'+r[1]+'</div></div>').join('')+'</div>';}
+ else{h+='<p class="what">有了全貌之後，建議照這個順序看技術主題，每個都可以自己動手操作。遇到不懂的詞，隨時回「名詞查詢」。</p><div class="grid">'+START.map((id,i)=>{const t=T.find(x=>x.id===id);return '<button class="tp" data-go="'+id+'"><span class="ic">'+(i+1)+'</span><span><b>'+t.t+'</b><span class="s">'+t.s+'</span></span></button>';}).join('')+'</div><div class="ctl"><button class="btn" data-go="topics">看全部技術主題</button><button class="btn" data-go="terms">名詞查詢</button></div>';}
+ h+='</div>';V.querySelector('#vib').innerHTML=h;
+ V.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ich=+b.dataset.ch;intro();});
+ V.querySelectorAll('.dm').forEach(b=>b.onclick=()=>{if(ich!==0){ich=0;}isel=b.dataset.d;intro();});
+ V.querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{gq=b.dataset.term;location.hash='terms';});
+ bindGo(V);const nx=$('inx');if(nx){nx.onclick=()=>{istep=istep+1<STORY.length?istep+1:0;intro();};$('ipv').onclick=()=>{istep=Math.max(0,istep-1);intro();};}
+}
+
+$('q').addEventListener('input',list);$('q2').addEventListener('input',listG);
 
 let cur=null,si=0,step=-1,timer=0,raf=0,auto=false;
 let labT=[];
@@ -1404,7 +1491,7 @@ function stop(){clearTimeout(timer);cancelAnimationFrame(raf);labT.forEach(clear
 function open(t){
  stop();cur=t;si=0;auto=false;seen[t.id]=1;save();
  if(t.play&&!t._p){t._p=1;t.scenes=[{n:'自己動手試',play:t.play,nodes:t.play.nodes,steps:[]}].concat(t.scenes);}
- $('home').hidden=true;const V=$('view');V.hidden=false;
+ const V=$('view');
  let h='<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bk">← 全部主題</button><h2>'+t.ic+' '+t.t+'</h2></div><p class="what">'+t.what+'</p>';
  if(t.scenes.length>1)h+='<div class="tabs" role="tablist">'+t.scenes.map((s,i)=>'<button class="tab" role="tab" data-i="'+i+'">'+s.n+'</button>').join('')+'</div>';
  h+='<div class="pc" id="pc" hidden><div class="tt">你來操作</div><div class="pcu" id="pcu"></div><div class="scr" id="pscr" hidden></div></div>';
@@ -1421,7 +1508,7 @@ function open(t){
  const i=T.indexOf(t),n=T[(i+1)%T.length];
  h+='<div class="ctl" style="margin-top:6px"><button class="btn" id="nt">下一個主題：'+n.t+' →</button></div></div>';
  V.innerHTML=h;
- $('bk').onclick=()=>{location.hash='';};$('nt').onclick=()=>{location.hash=n.id;};
+ $('bk').onclick=()=>{location.hash='topics';};$('nt').onclick=()=>{location.hash=n.id;};
  V.querySelectorAll('.tab').forEach(b=>b.onclick=()=>scene(+b.dataset.i));
  $('pv').onclick=()=>{setAuto(false);go(step-1);};$('nx').onclick=()=>{setAuto(false);go(step+1>=S().steps.length?0:step+1);};
  $('au').onclick=()=>{setAuto(!auto);if(auto)go(step+1>=S().steps.length?0:step+1);};
@@ -1604,7 +1691,12 @@ function labRender(sc,n){
  const bk=$('L-back');if(bk)bk.onclick=()=>one('回到訂單列表。',Object.assign({},HOME));
  tam.onclick=()=>playRun(FLOW.tamper());
 }
-function route(){const id=decodeURIComponent(location.hash.slice(1)),t=T.find(x=>x.id===id);if(id==='terms')hv='g';if(t)open(t);else{stop();cur=null;$('view').hidden=true;$('view').innerHTML='';$('home').hidden=false;list();}}
+function route(){const id=decodeURIComponent(location.hash.slice(1)),t=T.find(x=>x.id===id),v=t?'view':id==='topics'?'vt':id==='terms'?'vg':id==='intro'?'vi':'home';
+ ['home','vt','vg','vi','view'].forEach(k=>$(k).hidden=k!==v);
+ if(t)return open(t);stop();cur=null;$('view').innerHTML='';
+ if(v==='vt')list();else if(v==='vg'){if(gq){$('q2').value=gq;gq='';}listG();}else if(v==='vi')intro();else{$('hnT').textContent=T.length+' 個主題';$('hnG').textContent=G.length+' 個名詞';}
+ window.scrollTo(0,0);}
+bindGo(document);
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(!cur||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){setAuto(false);go(step+1);}if(e.key==='ArrowLeft'){setAuto(false);go(step-1);}});
 route();
